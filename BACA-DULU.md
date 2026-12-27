@@ -1,4 +1,4 @@
-# Shinobi Legacy v0.7
+# Shinobi Legacy v0.8
 
 Gabungan Shinobi Legacy v0.5 dan Fight Spirit Brigade. Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
 
@@ -7,8 +7,8 @@ Gabungan Shinobi Legacy v0.5 dan Fight Spirit Brigade. Klik dua kali `index.html
 - `app.js`: semua layar dan tombol.
 - `mini.js`: 9 minigame dan mode berdua.
 - `farm-art.js`: pemanggil gambar di `img/` (tanaman, pendamping, ikon latihan).
-- `gear-art.js`, `appearance-art.js`, `element-art.js`: gambar perlengkapan, rambut dan wajah, lambang elemen (dari situs v0.9).
-- `art/`: gambar sumber dan `hapus-latar.py` untuk memotongnya. Bila `hero-sprites.png` diganti, jalankan `python art/buat-masker-kulit.py`.
+- `gear-art.js`, `appearance-art.js`, `element-art.js`: topi, sayap dan aksesori; penyusun karakter dari lapisan; lambang elemen.
+- `art/`: gambar sumber dan `hapus-latar.py` untuk memotongnya. `buat-karakter.py` memotong badan, baju, rambut, dan senjata menjadi lapisan di `img/karakter/`; jalankan ulang bila gambarnya diganti.
 - `battle-fx.js`, `sprite-art.js`: animasi pertarungan dan gambar karakter.
 - `test.js`: tes aturan. Jalankan `node test.js`.
 

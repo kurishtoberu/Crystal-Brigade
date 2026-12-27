@@ -11,7 +11,8 @@ function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch{}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({p,b}));$('#saveState').textContent='● Tersimpan otomatis'}catch{$('#saveState').textContent='Progres gagal disimpan'}}
 function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2700)}
 function meter(n,v,max,color){return '<div class="meter"><div class="labels"><span>'+n+'</span><span>'+v+' / '+max+'</span></div><div class="bar" role="progressbar" aria-label="'+n+'" aria-valuenow="'+v+'" aria-valuemax="'+max+'"><i style="width:'+Math.max(0,Math.min(100,v/max*100))+'%;background:'+color+'"></i></div></div>'}
-const cv=(look,element,type='',cls='',a=p?.appearance,w=260,h=300)=>'<canvas class="'+cls+'" data-look="'+look+'" data-element="'+element+'" data-type="'+type+'" data-appearance="'+(!type&&a?[a.gender,a.hairStyle,a.hairColor,a.skinColor].join(','):'')+'" data-equip="'+(!type&&p?p.gear.join(','):'')+'" width="'+w+'" height="'+h+'" aria-label="Karakter ninja"></canvas>';
+const plainLook=look=>({...G.appearanceDefault,hairColor:[0,1,4][look]||0});
+const cv=(look,element,type='',cls='',a=p?.appearance||plainLook(look),w=type?260:520,h=type?300:600)=>'<canvas class="'+cls+'" data-look="'+look+'" data-element="'+element+'" data-type="'+type+'" data-appearance="'+(!type&&a?[a.gender,a.hairStyle,a.hairColor,a.skinColor].join(','):'')+'" data-equip="'+(!type&&p&&page!=='appearance'?p.gear.join(','):'')+'" width="'+w+'" height="'+h+'" aria-label="Karakter ninja"></canvas>';
 function sprite(canvas){
  if(window.SpriteArt?.paint(canvas))return;
  const c=canvas.getContext('2d'),i=+canvas.dataset.look||0,type=canvas.dataset.type,element=G.elements[canvas.dataset.element]||G.elements.api,accent=type?'#a38c63':element.color;
@@ -96,7 +97,7 @@ function hq(){
 function pets(){
  locationScreen('Pusat Pendamping','Pilih satu pendamping aktif yang memberikan bonus statistik saat bertarung. Harga menggunakan gold game.', '<div class="collection-grid">'+G.pets.map(x=>{const owned=p.ownedPets.includes(x.id),active=p.activePet===x.id;return '<article class="skillCard collectible"><div class="collectible-icon">'+x.icon+'</div><h3>'+x.name+'</h3><p>'+(x.id==='uyo'?'Tingkat '+G.uyoLevel(p)+' · +'+G.uyoDamage(p)+' daya serangan. Naikkan di Tempat Latihan.':x.desc)+'</p><button class="'+(active?'':'primary')+'" '+(owned?'data-setpet':'data-adoptpet')+'="'+x.id+'" '+(!owned&&p.gold<x.price?'disabled':'')+'>'+(active?'Lepas pendamping':owned?'Aktifkan':'Adopsi · '+x.price+' gold')+'</button>'+(active?'<span class="active-mark">✓ Aktif</span>':'')+'</article>'}).join('')+'</div>');
 }
-const gearIcon=g=>'<div class="gear-thumb" style="--item-color:'+g.color+'"><canvas data-gearicon="'+g.id+'" width="100" height="100" aria-hidden="true"></canvas></div>';
+const gearIcon=g=>'<div class="gear-thumb" style="--item-color:'+g.color+'"><canvas data-gearicon="'+g.id+'" width="200" height="200" aria-hidden="true"></canvas></div>';
 const gearRarity=g=>g.forge?'Tempaan':g.level>=5?'Langka':g.price?'Terampil':'Dasar';
 function wardrobe(){
  const categories=[...G.gearSlots,{id:'pet',name:'Pendamping',icon:'♧'}],pet=G.pets.find(x=>x.id===p.activePet);
@@ -244,7 +245,7 @@ document.addEventListener('click',ev=>{
   if(d.chooseelement&&Object.hasOwn(G.elements,d.chooseelement)){draft.element=d.chooseelement;saveDraft();chooseElement();draw();return}
   if('confirmelement'in d&&Object.hasOwn(G.elements,draft.element)){try{p=G.create(draft.name,draft.element,draft.look,draft.appearance);page='village';save();clearDraft();render();toast('Karakter berhasil dibuat!')}catch{page='village';render();toast('Isi nama ninja terlebih dahulu.')}return}
  }
- if('editappearance'in d&&p&&page==='profile'){draft={name:p.name,element:p.element,look:p.look,appearance:p.appearance?{...p.appearance}:{...G.appearanceDefault,hairColor:[0,1,4][p.look]||0}};page='appearance';render();return}
+ if('editappearance'in d&&p&&page==='profile'){draft={name:p.name,element:p.element,look:p.look,appearance:p.appearance?{...p.appearance}:plainLook(p.look)};page='appearance';render();return}
  if((!p||page==='appearance')&&d.appearancekey){const key=d.appearancekey;draft.appearance=G.normalizeAppearance({...draft.appearance,[key]:key==='gender'?d.appearancevalue:+d.appearancevalue});creation();draw();return}
  if((!p||page==='appearance')&&d.hairstep){draft.appearance.hairStyle=(draft.appearance.hairStyle+Number(d.hairstep)+G.hairstyles.length)%G.hairstyles.length;creation();draw();return}
  if((!p||page==='appearance')&&'randomappearance'in d){const rnd=n=>Math.floor(Math.random()*n);draft.appearance={gender:draft.appearance.gender,hairStyle:rnd(G.hairstyles.length),hairColor:rnd(G.hairColors.length),skinColor:rnd(G.skinColors.length)};draft.look=rnd(3);creation();draw();return}
