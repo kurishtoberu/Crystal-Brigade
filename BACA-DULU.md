@@ -1,0 +1,26 @@
+# Shinobi Legacy v0.6
+
+Gabungan Shinobi Legacy v0.5 dan Fight Spirit Brigade. Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
+
+## Isi
+- `engine.js`: aturan game (karakter, pertarungan, toko, kebun, latihan Uyo). Tanpa tampilan, jadi bisa dites.
+- `app.js`: semua layar dan tombol.
+- `mini.js`: 9 minigame dan mode berdua.
+- `farm-art.js`: pemanggil gambar di `img/` (tanaman, pendamping, ikon latihan).
+- `art/`: gambar sumber dan `hapus-latar.py` untuk memotongnya.
+- `battle-fx.js`, `sprite-art.js`: animasi pertarungan dan gambar karakter.
+- `test.js`: tes aturan. Jalankan `node test.js`.
+
+## Angka yang sering diubah (di `engine.js`)
+- `crops`: bibit, harga, waktu tumbuh (detik).
+- `ripeTime`, `raidTime`, `raidGap`: lama matang, lama serangan monyet, jeda antar serangan.
+- `trainReward`: hadiah latihan. `uyoDamage`: bonus serangan Uyo.
+- `missions`, `hunts`, `duels`, `exam`: lawan dan hadiah. `skill` adalah jurus lawan tiap 3 giliran, `next` adalah lawan berikutnya.
+- `agility`, `foeAgility`: siapa yang menyerang dulu. `allies`: teman bayaran. `dailyPrizes`: hadiah harian.
+
+## Versi asli
+- `shinobi-v0.5-asli/`: berkas dari situs, tidak diubah. Hanya di komputer lokal, tidak ikut ke GitHub.
+- `fight-spirit-brigade/`: game bertani sebelum digabung.
+
+## Belum ada
+Akun, server, dan simpanan online. Progres hanya ada di browser (`shinobi-legacy-v01`).

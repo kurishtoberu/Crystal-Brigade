@@ -1,0 +1,5 @@
+# Skill pihak ketiga untuk Claude Code
+.claude/
+# Salinan situs asli, hanya untuk pembanding lokal
+shinobi-v0.5-asli/
+__pycache__/

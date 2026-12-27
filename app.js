@@ -1,0 +1,231 @@
+'use strict';
+const G=Game, $=s=>document.querySelector(s), main=$('#main'), side=$('#sidebar'), modal=$('#modal'), KEY='shinobi-legacy-v01';
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let animating=false;
+G.pets.forEach(x=>x.icon=FarmArt.pets[x.id]);
+let p=null,b=null,page='village',draft={name:'',element:'api',look:0},toastTimer,scrollFilter='all';
+try{const data=JSON.parse(localStorage.getItem(KEY));if(data?.p&&G.elements[data.p.element]&&data.p.level>=1){p=G.migrate(data.p);Mini.sound=p.sound;b=data.b||null;if(b)page='battle'}}catch{}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({p,b}));$('#saveState').textContent='● Tersimpan otomatis'}catch{$('#saveState').textContent='Progres gagal disimpan'}}
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2700)}
+function meter(n,v,max,color){return '<div class="meter"><div class="labels"><span>'+n+'</span><span>'+v+' / '+max+'</span></div><div class="bar" role="progressbar" aria-label="'+n+'" aria-valuenow="'+v+'" aria-valuemax="'+max+'"><i style="width:'+Math.max(0,Math.min(100,v/max*100))+'%;background:'+color+'"></i></div></div>'}
+const cv=(look,element,type='',cls='')=>'<canvas class="'+cls+'" data-look="'+look+'" data-element="'+element+'" data-type="'+type+'" width="260" height="300" aria-label="Karakter ninja"></canvas>';
+function sprite(canvas){
+ if(window.SpriteArt?.paint(canvas))return;
+ const c=canvas.getContext('2d'),i=+canvas.dataset.look||0,type=canvas.dataset.type,element=G.elements[canvas.dataset.element]||G.elements.api,accent=type?'#a38c63':element.color;
+ c.clearRect(0,0,260,300);c.lineJoin='round';c.lineCap='round';
+ function poly(points,fill,stroke='#18212b',lw=4){c.beginPath();points.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke()}}
+ function oval(x,y,rx,ry,fill,stroke='#17222a',lw=4){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke()}}
+ function line(points,color,w){c.beginPath();points.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.lineWidth=w;c.strokeStyle=color;c.stroke()}
+ oval(131,281,78,13,'#121d2f55',null);
+ if(type==='spirit'){for(let j=0;j<7;j++){let x=70+j*20;poly([[x,195],[x-17,114-j%2*18],[x+3,64+j%3*13],[x+15,122],[x+13,208]],j%2?'#6eaa62':'#307e60','#174b48',4)}oval(132,190,63,65,'#357e6a');oval(112,175,10,15,'#f6d583');oval(151,175,10,15,'#f6d583');line([[119,205],[132,210],[145,205]],'#c1eab1',3);return}
+ if(type==='golem'){poly([[70,122],[100,76],[169,80],[194,124],[177,176],[87,176]],'#747f79');poly([[82,170],[176,169],[202,245],[159,268],[130,234],[101,268],[57,245]],'#65706f');poly([[70,160],[44,150],[25,199],[48,222],[80,195]],'#9a9f8c');poly([[180,160],[216,151],[235,202],[208,223],[174,195]],'#9a9f8c');poly([[95,111],[162,110],[151,129],[107,129]],'#e3cc70');line([[122,83],[135,104],[126,113]],'#374f4f',4);return}
+ const skin=['#edbd94','#c98d70','#f2c3a8'][i],hair=['#26313c','#684333','#b6b6c9'][i],cloth=type?'#553e51':['#293e51','#354d43','#443b58'][i],light=type?'#7c596d':['#506d80','#60796b','#665a7c'][i];
+ // flowing scarf, stance and boots
+ poly([[107,137],[60,151],[26,130],[43,171],[75,184],[125,154]],accent);
+ poly([[107,207],[138,208],[130,245],[103,272],[68,272],[79,257],[99,241]],cloth);
+ poly([[139,205],[164,201],[177,240],[202,268],[165,273],[146,251],[134,235]],cloth);
+ line([[90,251],[120,259]],'#c1bba9',7);line([[160,251],[184,247]],'#c1bba9',7);
+ poly([[80,260],[107,263],[109,277],[61,277],[63,269]],'#20262e');
+ poly([[169,261],[194,260],[207,273],[202,279],[166,278]],'#20262e');
+ poly([[108,140],[154,138],[177,177],[166,219],[98,221],[87,174]],cloth);
+ poly([[105,149],[154,147],[163,183],[147,201],[113,189],[96,172]],light);
+ poly([[115,147],[137,176],[151,146],[150,190],[133,207],[115,186]],'#1b2935');
+ poly([[97,153],[80,170],[66,207],[87,219],[114,182]],cloth);
+ oval(77,211,12,12,skin);
+ poly([[158,152],[182,169],[213,152],[226,168],[199,197],[171,189]],cloth);oval(220,159,13,13,skin);
+ line([[95,201],[165,202]],accent,9);line([[101,208],[161,209]],'#25303a',4);
+ poly([[124,199],[139,199],[143,211],[126,216]],'#d5b57d');
+ oval(130,99,50,51,skin);
+ if(i===0){poly([[77,101],[68,72],[80,39],[98,48],[116,23],[130,41],[164,27],[164,43],[190,58],[186,99],[170,79],[156,66],[136,86],[122,65],[105,83],[92,96]],hair)}
+ else if(i===1){poly([[75,104],[74,63],[89,36],[120,23],[156,31],[181,51],[190,105],[170,85],[154,67],[125,71],[109,90],[98,75],[87,105]],hair)}
+ else {poly([[73,101],[64,71],[83,38],[101,45],[116,20],[134,36],[151,26],[177,42],[192,64],[180,104],[168,83],[158,65],[138,91],[125,67],[112,80],[95,91]],hair)}
+ poly([[82,72],[176,64],[182,81],[84,89]],cloth);
+ poly([[114,69],[147,67],[149,81],[113,83]],'#b9c7c9');line([[123,78],[132,72],[139,77]],'#4c6873',2.5);
+ if(type==='mask'){poly([[92,94],[167,91],[166,126],[132,151],[99,130]],'#e5d7bd');line([[104,102],[122,100]],'#a35247',5);line([[138,100],[156,100]],'#a35247',5);poly([[126,123],[132,112],[138,123]],'#8d675b',null);}
+ else {line([[94,101],[112,97]],hair,4);line([[145,97],[164,100]],hair,4);oval(107,106,5,8,'#f6f0dd',null);oval(153,106,5,8,'#f6f0dd',null);oval(109,106,3,6,'#263b4b',null);oval(151,106,3,6,'#263b4b',null);line([[121,128],[133,131],[143,127]],'#9e5b56',2.5);if(i===2)line([[90,117],[168,118]],cloth,11)}
+ poly([[99,139],[156,139],[154,151],[108,155]],accent);
+}
+const draw=()=>document.querySelectorAll('canvas[data-look]').forEach(sprite);
+const tabs=[['village','⌂','Desa'],['missions','▤','Misi'],['farm','❀','Kebun'],['dojo','✪','Latihan'],['profile','♟','Profil'],['pets','♧','Pendamping'],['gear','◇','Perlengkapan'],['inventory','▧','Jurus'],['talent','✷','Bakat']];
+const places=[
+ ['academy','✦','Akademi',22,19],['shop','◈','Toko',53,20],['hq','⌑','Markas',86,15],
+ ['hunt','♧','Pondok Perburuan',14,44],['arena','✹','Arena',48,47],['pets','♧','Pusat Pendamping',85,39],
+ ['missions','▤','Ruang Misi',21,75],['talent','✷','Kuil Bakat',78,66],['guild','☾','Perguruan',92,76],
+ ['farm','❀','Kebun',77,89],['dojo','✪','Tempat Latihan',12,60]
+];
+function sidebar(){
+ if(!p){side.innerHTML='';$('#gameLayout').classList.add('nochar');return}
+ $('#gameLayout').classList.remove('nochar');const el=G.elements[p.element],school=G.schools.find(x=>x.id===p.school),active=G.pets.find(x=>x.id===p.activePet);
+ side.innerHTML='<section class="game-hud panel"><div class="hud-user"><div class="hud-avatar">'+cv(p.look,p.element)+'</div><div><strong>'+escapeHTML(p.name)+'</strong><span class="hud-level">Lv. '+p.level+' · '+G.rank(p)+'</span><small style="color:'+el.color+'">'+el.symbol+' '+el.name+(school?' · '+school.name:'')+'</small></div></div><div class="hud-meters">'+meter('HP',b&&!b.done?b.hp:G.maxHP(p),G.maxHP(p),'#d76c61')+meter('Chakra',b&&!b.done?b.cp:G.maxCP(p),G.maxCP(p),'#59a8e1')+meter('EXP',p.xp,G.threshold(p.level),'#80c79a')+'</div><div class="hud-resources"><span class="gold-pill">◈ '+p.gold+' gold</span><span>✚ '+p.potions+' ramuan</span>'+(active?'<span>'+active.icon+' '+active.name+'</span>':'')+'</div></section><nav class="panel game-dock" aria-label="Menu permainan">'+tabs.map(([id,icon,name])=>'<button data-nav="'+id+'" class="'+(page===id?'active':'')+'"><span>'+icon+'</span>'+name+(id==='farm'&&p.farm.raid?' !':'')+'</button>').join('')+'<button data-options><span>⚙</span>Pengaturan</button></nav>';
+}
+function creation(){const el=G.elements[draft.element];main.innerHTML='<div class="createLayout"><div class="createArt"><div><div class="version" style="display:inline-block">PETUALANGAN BARU</div><h1>Jalan Sang Ninja</h1><p>Di balik pegunungan Kazehara, legenda baru menanti.</p></div></div><form id="createForm" class="panel createForm"><h2>Buat karakter</h2><p>Pilih identitas dan elemen awal ninjamu.</p><label for="name">Nama ninja</label><input id="name" name="name" maxlength="20" required placeholder="Contoh: Akira" value="'+escapeHTML(draft.name)+'"><label>Penampilan</label><div class="looks">'+[0,1,2].map(i=>'<button type="button" data-lookpick="'+i+'" class="look '+(draft.look===i?'selected':'')+'" aria-pressed="'+(draft.look===i)+'" aria-label="Penampilan '+(i+1)+'">'+cv(i,draft.element)+'</button>').join('')+'</div><label>Elemen utama</label><div class="elements">'+Object.entries(G.elements).map(([id,e])=>'<button type="button" data-elementpick="'+id+'" class="el '+(draft.element===id?'selected':'')+'" aria-pressed="'+(draft.element===id)+'"><b style="color:'+e.color+'">'+e.symbol+'</b>'+e.name+'</button>').join('')+'</div><div class="elementDesc">'+el.desc+'</div><button type="submit" class="primary">Mulai petualangan</button></form></div>'}
+function village(){
+ main.innerHTML='<section class="village-frame panel"><div class="map-heading"><div><span>NEGERI ANGIN</span><h1>Desa Kazehara</h1></div><p>Pilih lokasi untuk memulai aktivitas.</p></div><div class="village-map"><div class="map-locations">'+places.map(([id,icon,name,x,y])=>'<button class="map-marker" style="--x:'+x+'%;--y:'+y+'%" data-nav="'+id+'" aria-label="'+name+'" title="'+name+'"><span class="marker-icon">'+icon+'</span><span class="marker-name">'+name+'</span></button>').join('')+'</div><div class="map-region"><span>✦ Zona aman</span><span>HP & chakra pulih</span></div></div><div class="mobile-map-menu">'+places.map(([id,icon,name])=>'<button data-nav="'+id+'"><span>'+icon+'</span>'+name+'</button>').join('')+'</div></section>';
+}
+function missionBoard(title,description,list){
+ main.innerHTML='<section class="panel screen"><div class="section-head"><div><h1>'+title+'</h1><p>'+description+'</p></div><button data-nav="village">Kembali ke desa</button></div><div class="list">'+list.map(m=>'<article class="mission '+(p.level<m.level?'locked':'')+'"><div class="ranktile">'+m.rank+'</div><div><h3>'+m.name+'</h3><p>'+m.desc+' · Lv. '+m.level+'+'+(G.foeCount(m)>1?' · '+G.foeCount(m)+' lawan':'')+'</p><div class="reward">✦ '+m.xp+' EXP &nbsp; ◈ '+m.gold+' gold '+(p.completed[m.id]?' · ✓ Selesai '+p.completed[m.id]+'x':'')+'</div></div><button class="primary" data-mission="'+m.id+'" '+(p.level<m.level?'disabled':'')+'>'+(p.level<m.level?'Terkunci Lv. '+m.level:'Mulai')+'</button></article>').join('')+'</div></section>';
+}
+function missions(){missionBoard('Ruang Misi','Pilih tantangan. HP dan chakra penuh saat misi dimulai.',G.missions)}
+function hunt(){missionBoard('Pondok Perburuan','Tantang roh penjaga alam dan dapatkan EXP serta gold tambahan.',G.hunts)}
+function arena(){missionBoard('Arena Kazehara','Latihan duel melawan lawan komputer; bukan PvP online.',G.duels)}
+function locationScreen(title,desc,content){
+ main.innerHTML='<section class="panel screen"><div class="section-head"><div><h1>'+title+'</h1><p>'+desc+'</p></div><button data-nav="village">Kembali ke desa</button></div>'+content+'</section>';
+}
+function hq(){
+ const next=p.level<3?'Petarung · Lv. 3':!p.exam?'Penjaga · lulus ujian Lv. 5':p.level<10?'Master · Lv. 10':'Pangkat tertinggi';
+ locationScreen('Markas Kazehara','Catatan perkembangan dan pangkat ninja.', '<div class="grid2"><div class="skillCard"><div class="skillSymbol" style="color:var(--gold)">⌑</div><h3>'+G.rank(p)+'</h3><p>Pangkat berikutnya: '+next+'</p>'+meter('EXP',p.xp,G.threshold(p.level),'#80c79a')+'</div><div class="skillCard"><h3>Catatan misi</h3><p>'+p.wins+' kemenangan · '+p.losses+' kekalahan</p><p>'+Object.keys(p.completed).length+' / '+G.allMissions.length+' tantangan unik selesai</p><button class="primary" data-nav="missions">Lihat misi</button></div>'+
+ '<div class="skillCard"><h3>'+G.exam.name+'</h3><p>Tahap 1: minigame Intip Ayam, skor minimal 60. Tahap 2: '+G.foeCount(G.exam)+' lawan beruntun.</p><p>Hadiah: pangkat Penjaga, '+G.examBonus+' poin bakat, dan elemen ketiga.</p><button class="primary" data-exam '+(p.exam||p.level<G.exam.level?'disabled':'')+'>'+(p.exam?'✓ Lulus':p.level<G.exam.level?'Terkunci Lv. '+G.exam.level:'Mulai ujian')+'</button></div>'+
+ '<div class="skillCard"><h3>Hadiah harian</h3><p>Satu undian per hari: gold, ramuan, atau EXP.</p><button class="primary" data-daily '+(p.daily===G.today()?'disabled':'')+'>'+(p.daily===G.today()?'Sudah diambil hari ini':'Ambil hadiah')+'</button></div></div><h2>Aktivitas selesai</h2>'+(Object.keys(p.completed).length?'<div class="list">'+G.allMissions.filter(m=>p.completed[m.id]).map(m=>'<div class="mission"><div class="ranktile">'+m.rank+'</div><div><h3>'+m.name+'</h3><p>Selesai '+p.completed[m.id]+' kali</p></div></div>').join('')+'</div>':'<div class="empty-inventory">Belum ada misi selesai.</div>'));
+}
+function pets(){
+ locationScreen('Pusat Pendamping','Pilih satu pendamping aktif yang memberikan bonus statistik saat bertarung. Harga menggunakan gold game.', '<div class="collection-grid">'+G.pets.map(x=>{const owned=p.ownedPets.includes(x.id),active=p.activePet===x.id;return '<article class="skillCard collectible"><div class="collectible-icon">'+x.icon+'</div><h3>'+x.name+'</h3><p>'+(x.id==='uyo'?'Tingkat '+G.uyoLevel(p)+' · +'+G.uyoDamage(p)+' daya serangan. Naikkan di Tempat Latihan.':x.desc)+'</p><button class="'+(active?'':'primary')+'" '+(owned?'data-setpet':'data-adoptpet')+'="'+x.id+'" '+(!owned&&p.gold<x.price?'disabled':'')+'>'+(active?'Lepas pendamping':owned?'Aktifkan':'Adopsi · '+x.price+' gold')+'</button>'+(active?'<span class="active-mark">✓ Aktif</span>':'')+'</article>'}).join('')+'</div>');
+}
+function gear(){
+ locationScreen('Perlengkapan','Perlengkapan yang dibeli langsung aktif dan menambah statistik secara permanen.', '<div class="collection-grid">'+G.gears.map(x=>{const owned=p.gear.includes(x.id),locked=p.level<x.level;return '<article class="skillCard collectible"><div class="collectible-icon">'+x.icon+'</div><h3>'+x.name+'</h3><p>'+x.desc+' · Lv. '+x.level+'+</p><button class="primary" data-buygear="'+x.id+'" '+(owned||locked||p.gold<x.price?'disabled':'')+'>'+(owned?'✓ Terpasang':locked?'Terkunci Lv. '+x.level:'Beli · '+x.price+' gold')+'</button></article>'}).join('')+'</div>');
+}
+function talent(){
+ locationScreen('Kuil Bakat','Dapatkan satu poin bakat setiap kali naik level. Kelincahan menentukan siapa yang menyerang dulu.', '<div class="gold-pill talent-points">✷ '+G.talentPoints(p)+' poin tersedia</div><div class="collection-grid">'+G.talents.map(x=>'<article class="skillCard collectible"><div class="collectible-icon">'+x.icon+'</div><h3>'+x.name+'</h3><p>'+x.desc+'</p><div class="reward">Tingkat '+p.talents[x.id]+'</div><button class="primary" data-traintalent="'+x.id+'" '+(G.talentPoints(p)<1?'disabled':'')+'>Tingkatkan · 1 poin</button></article>').join('')+'</div>');
+}
+function guild(){
+ locationScreen('Perguruan Kazehara','Pilih identitas perguruan karakter. Perguruan saat ini bersifat solo, tanpa clan online.', '<div class="collection-grid">'+G.schools.map(x=>'<article class="skillCard collectible"><div class="collectible-icon">'+x.icon+'</div><h3>'+x.name+'</h3><p>'+x.desc+'</p><button class="primary" data-joinschool="'+x.id+'" '+(p.school===x.id?'disabled':'')+'>'+(p.school===x.id?'✓ Anggota':'Bergabung')+'</button></article>').join('')+'</div><h2>Rekrut teman</h2><p class="sub">Teman ikut satu misi, perburuan, atau ujian. Paling banyak '+G.allyLimit+' orang. Arena selalu satu lawan satu.</p><div class="collection-grid">'+G.allies.map(x=>{const on=p.allies.includes(x.id);return '<article class="skillCard collectible"><div class="collectible-icon">'+x.icon+'</div><h3>'+x.name+'</h3><p>'+x.desc+'</p><button class="primary" data-hire="'+x.id+'" '+(on||p.allies.length>=G.allyLimit||p.gold<x.price?'disabled':'')+'>'+(on?'✓ Siap ikut':p.allies.length>=G.allyLimit?'Tim penuh':'Rekrut · '+x.price+' gold')+'</button></article>'}).join('')+'</div>');
+}
+const PHASE={empty:'Tanam',ripe:'Panen',wilt:'Layu, siram'};
+function plotView(x){
+ const ph=G.plotPhase(x),age=x?Date.now()/1000-x.t:0,q=x?Math.min(1,age/G.crops[x.c].dur):0;
+ return {ph,q,key:ph+(x?x.c:'')+(q<.4),label:ph==='grow'?Math.ceil(G.crops[x.c].dur-age)+' dtk':PHASE[ph]};
+}
+function farmRefresh(){
+ main.querySelectorAll('[data-plot]').forEach(el=>{
+  const x=p.farm.plots[el.dataset.plot],v=plotView(x);
+  if(el.dataset.key!==v.key){el.dataset.key=v.key;el.className='plot '+v.ph;el.querySelector('.plant-slot').innerHTML=x?FarmArt.plant(x.c,v.ph,v.q):''}
+  el.querySelector('.plot-label').textContent=v.label;el.querySelector('.plot-bar').style.width=(v.ph==='grow'?v.q*100:0)+'%';
+  el.setAttribute('aria-label','Petak '+(+el.dataset.plot+1)+': '+(x?G.crops[x.c].name+', ':'')+v.label);
+ });
+ const alert=main.querySelector('[data-guard]');if(alert){alert.hidden=!p.farm.raid;alert.querySelector('b').textContent=p.farm.raid+' dtk'}
+}
+function farm(){
+ const f=p.farm,extra=G.extraValue(p);
+ locationScreen('Kebun Kazehara','Tanam bahan, siram, panen, lalu racik menjadi ramuan untuk bertarung.',
+ '<button class="raid-alert" data-guard hidden>'+FarmArt.monkey+'<span>Monyet mengincar kebunmu! Jaga sekarang · <b></b></span></button>'+
+ '<div class="plots">'+f.plots.map((_,i)=>'<button data-plot="'+i+'"><span class="plot-art"><img class="bed" src="img/petak.png" alt="" draggable="false"><span class="plant-slot"></span></span><span class="plot-bar"></span><span class="plot-label"></span></button>').join('')+'</div>'+
+ '<h2>Pilih bibit</h2><div class="seed-row">'+G.crops.map((c,i)=>'<button data-seed="'+i+'" class="'+(f.seed===i?'selected':'')+'" aria-pressed="'+(f.seed===i)+'">'+FarmArt.seed(i)+'<span><strong>'+c.name+'</strong><small>'+c.cost+' gold · '+c.dur+' dtk</small></span></button>').join('')+'</div>'+
+ '<div class="grid2 farm-actions"><div class="skillCard"><h3>Racik ramuan</h3><p>Butuh 1 dari tiap bahan. Dimiliki: '+p.potions+' ramuan.</p><div class="reward">'+G.crops.map((c,i)=>c.name+' '+f.bag[i]).join(' · ')+'</div><button class="primary" data-craft '+(f.bag.every(n=>n>0)?'':'disabled')+'>Racik 1 ramuan</button></div><div class="skillCard"><h3>Jual bahan berlebih</h3><p>Satu dari tiap bahan disisakan untuk ramuan.</p><button data-sellcrops '+(extra?'':'disabled')+'>'+(extra?'Jual · '+extra+' gold':'Belum ada kelebihan')+'</button></div></div>');
+ farmRefresh();
+}
+const game=id=>Mini.list.find(x=>x.id===id)||Mini.list[0];
+const pace=()=>1+.05*(G.uyoLevel(p)-1);
+function dojo(){
+ const lv=G.uyoLevel(p),left=3-p.uyo%3;
+ locationScreen('Tempat Latihan','Main minigame bersama Uyo untuk mendapat gold dan EXP.',
+ '<div class="skillCard uyo-card">'+FarmArt.pets.uyo+'<div><h3>Uyo · Tingkat '+lv+'</h3>'+(lv>=8?'<p>Tingkat tertinggi.</p>':meter('Menuju tingkat '+(lv+1),p.uyo%3,3,'#80c79a')+'<p>'+left+' latihan sukses lagi.</p>')+'<p>Menambah '+G.uyoDamage(p)+' daya serangan'+(p.activePet==='uyo'?'.':' jika dijadikan pendamping aktif.')+'</p></div></div>'+
+ '<h2>Latihan berhadiah</h2><p class="sub">Skor 60 ke atas mendapat gold, EXP, dan menguatkan Uyo.</p><div class="collection-grid">'+p.slots.map((id,i)=>{const m=game(id);return '<article class="skillCard collectible"><div class="collectible-icon">'+FarmArt.icon(m.id)+'</div><h3>'+m.n+'</h3><p>'+m.how+'</p><button class="primary" data-train="'+i+'">Mulai latihan</button></article>'}).join('')+'</div>'+
+ '<h2>Main berdua</h2><p class="sub">7 ronde di satu perangkat. Laptop: pemain 1 pakai A dan D, pemain 2 pakai panah kiri dan kanan. HP: duduk berhadapan.</p><button class="wide-btn" data-duo>Mulai 7 ronde</button>'+
+ '<h2>Main bebas</h2><p class="sub">Tanpa hadiah.</p><div class="free-grid">'+Mini.list.map(m=>'<button data-free="'+m.id+'">'+m.n+'</button>').join('')+'</div>');
+}
+function train(i){
+ Mini.play({ids:[game(p.slots[i]).id],sp:pace()},score=>{
+  if(score==null){toast('Latihan dibatalkan, tidak ada hadiah.');return}
+  const r=G.trainReward(p,score),rest=Mini.list.map(x=>x.id).filter(id=>!p.slots.includes(id));
+  p.slots[i]=rest[Math.floor(Math.random()*rest.length)];save();render();
+  toast('Skor '+score+'. +'+r.gold+' gold'+(r.ok?', +'+r.xp+' EXP':'. Butuh 60 untuk hadiah penuh')+(r.crop?', bonus '+r.crop:'')+(r.uyoUp?'. Uyo naik tingkat!':'')+(r.gained?'. Kamu naik level!':''));
+ });
+}
+const RAID={win:'Kebun aman! +15 gold, dan Uyo makin kuat.',lost:'Monyet mengacak satu tanaman matang. Siram untuk menyelamatkannya.',left:'Monyet pergi dengan tangan kosong.',start:'Monyet mengincar kebunmu! Buka Kebun untuk menjaganya.'};
+function guardFarm(){p.farm.raid=0;Mini.play({ids:['jendela'],sp:pace()},score=>{const r=G.finishRaid(p,score);save();render();toast(RAID[r])})}
+setInterval(()=>{
+ if(!p||b||animating||Mini.mode!=='off')return;
+ const r=G.farmTick(p);if(r){save();sidebar();draw();toast(RAID[r])}
+ if(page==='farm')farmRefresh();
+},1000);
+function academy(){const e=G.elements[p.element];main.innerHTML='<section class="panel screen"><h1>Akademi Kazehara</h1><p>Aliran '+e.name+' · Jurus bawaan terbuka otomatis. Jurus tambahan dapat dipelajari dari scroll di toko.</p><div class="grid2">'+e.skills.map(s=>'<article class="skillCard"><div class="skillSymbol" style="color:'+e.color+'">'+e.symbol+'</div><h3>'+s.name+'</h3><p>'+s.desc+'</p><div class="reward">Chakra '+s.cost+' · Daya '+s.power+' · Cooldown 1 giliran</div><p>'+(p.level>=(s.level||1)?'✓ Dikuasai':'Terkunci hingga level '+s.level)+'</p></article>').join('')+'</div><h2>Latihan dasar</h2><div class="grid2"><div class="skillCard"><h3>Serangan dasar</h3><p>Memberikan damage tanpa menggunakan chakra.</p></div><div class="skillCard"><h3>Fokus & bertahan</h3><p>Fokus mengisi 35 chakra. Bertahan mengurangi damage masuk, mengisi 9 chakra, dan menahan efek jurus lawan.</p></div><div class="skillCard"><h3>Pukulan Beruntun</h3><p>Memakai '+G.taiCost+' chakra dan '+G.taiHP(p)+' HP. Damage besar dan lawan berdarah 3 giliran.</p></div><div class="skillCard"><h3>Kabut Mimpi · Lv. '+G.genLevel+'</h3><p>Memakai '+G.genCost+' chakra. Tanpa damage, lawan tertidur 2 giliran dan bangun jika diserang.</p></div></div><h2>Lima aliran elemen</h2><div class="grid2">'+Object.values(G.elements).map(x=>'<div class="skillCard"><h3 style="color:'+x.color+'">'+x.symbol+' '+x.name+'</h3><p>'+x.desc+'</p></div>').join('')+'</div></section>'}
+function scrollIcon(sc){const el=G.elements[sc.element];return '<div class="scroll-icon" style="--el-color:'+el.color+'" aria-hidden="true"><span>'+el.symbol+'</span></div>'}
+function scrollMeta(sc){const el=G.elements[sc.element];return '<div class="scroll-meta"><span style="color:'+el.color+'">'+el.symbol+' '+el.name+'</span><span>Lv. '+sc.level+'+</span><span>'+sc.cost+' chakra</span><span>Daya '+sc.power+'</span><span>CD '+sc.cooldown+'</span></div>'}
+function scrollCard(sc,mode){
+ const learned=p.learned.includes(sc.id),owned=p.scrolls.includes(sc.id),equipped=p.equipped.includes(sc.id),locked=p.level<sc.level;
+ let label,disabled='',attr;
+ if(mode==='shop'){attr='data-buyscroll';if(learned){label='Sudah dipelajari';disabled='disabled'}else if(owned){label='Ada di inventaris';disabled='disabled'}else if(locked){label='Terkunci Lv. '+sc.level;disabled='disabled'}else if(!G.elementOpen(p,sc.element)){label='Batas '+G.elementLimit(p)+' elemen';disabled='disabled'}else {label='Beli · '+sc.price+' gold';if(p.gold<sc.price){label+=' (gold kurang)';disabled='disabled'}}}
+ else if(mode==='learn'){attr='data-learnscroll';label='Pelajari jurus';if(locked)disabled='disabled'}
+ else{attr='data-equipskill';label=equipped?'Lepas jurus':'Pasang jurus';if(!equipped&&p.equipped.length>=G.equipLimit){label='Slot penuh';disabled='disabled'}}
+ const badge=equipped?'Terpasang':learned?'Dikuasai':owned?'Belum dipelajari':sc.level>=3?'Lanjutan':'Dasar';
+ return '<article class="scroll-card'+(equipped?' equipped':'')+'"><div class="scroll-head">'+scrollIcon(sc)+'<div><div class="scroll-tag">'+badge+'</div><h3>'+sc.name+'</h3></div></div><p>'+sc.desc+'</p>'+scrollMeta(sc)+'<button class="'+(!disabled&&!equipped?'primary':'')+'" '+attr+'="'+sc.id+'" '+disabled+'>'+label+'</button></article>';
+}
+function shop(){
+ const filters=[['all','Semua'],...Object.entries(G.elements).map(([id,e])=>[id,e.name])];
+ const list=G.scrolls.filter(sc=>scrollFilter==='all'||sc.element===scrollFilter);
+ main.innerHTML='<section class="panel screen"><div class="section-head"><div><h1>Toko Kazehara</h1><p>Belanja menggunakan gold hasil misi.</p></div><div class="gold-pill">◈ '+p.gold+' gold</div></div><div class="section-head scroll-title"><div><h2>Scroll jurus</h2><p>Beli scroll, pelajari di inventaris, lalu pasang untuk bertarung. Batasnya '+G.elementLimit(p)+' elemen termasuk elemen utama, dan pilihan tidak bisa diganti. Milikmu: '+[...G.ownedElements(p)].map(id=>G.elements[id].name).join(', ')+'.</p></div><button data-nav="inventory">Buka inventaris</button></div><div class="scroll-filters" aria-label="Filter elemen">'+filters.map(([id,n])=>'<button class="'+(scrollFilter===id?'selected':'')+'" data-scrollfilter="'+id+'" aria-pressed="'+(scrollFilter===id)+'">'+n+'</button>').join('')+'</div><div class="scroll-grid">'+list.map(sc=>scrollCard(sc,'shop')).join('')+'</div><h2>Perbekalan</h2><div class="grid2"><div class="skillCard"><div class="skillSymbol" style="color:var(--green)">✚</div><h3>Ramuan pemulihan</h3><p>Pulihkan hingga 50 HP dalam pertarungan. Dimiliki: '+p.potions+'</p><button data-buy="potion" '+(p.gold<30?'disabled':'')+'>Beli · 30 gold</button></div><div class="skillCard"><div class="skillSymbol" style="color:var(--gold)">✦</div><h3>Latihan daya</h3><p>Bonus +3 damage permanen. Bonus saat ini: +'+p.boost+' / +15.</p><button data-buy="training" '+(p.gold<100||p.boost>=15?'disabled':'')+'>'+(p.boost>=15?'Maksimum':'Latih · 100 gold')+'</button></div></div></section>';
+}
+function inventory(){
+ const slots=Array.from({length:G.equipLimit},(_,i)=>{const sc=G.scrollById[p.equipped[i]];return sc?'<div class="equip-slot filled">'+scrollIcon(sc)+'<div><strong>'+sc.name+'</strong><small>'+G.elements[sc.element].name+' · '+sc.cost+' chakra</small></div><button class="slot-remove" data-equipskill="'+sc.id+'" aria-label="Lepas '+sc.name+'">×</button></div>':'<div class="equip-slot empty"><span>＋</span><div><strong>Slot kosong</strong><small>Pasang jurus yang dikuasai</small></div></div>'}).join('');
+ main.innerHTML='<section class="panel screen"><div class="section-head"><div><h1>Inventaris Jurus</h1><p>Kelola scroll dan jurus yang dapat digunakan oleh karakter.</p></div><button data-nav="shop" class="primary">Ke toko</button></div><div class="section-head scroll-title"><div><h2>Jurus terpasang</h2><p>Jurus tambahan tersedia saat bertarung.</p></div><div class="gold-pill">'+p.equipped.length+' / '+G.equipLimit+' slot</div></div><div class="equip-grid">'+slots+'</div><h2>Scroll belum dipelajari <span class="count">('+p.scrolls.length+')</span></h2>'+(p.scrolls.length?'<div class="scroll-grid">'+p.scrolls.map(id=>scrollCard(G.scrollById[id],'learn')).join('')+'</div>':'<div class="empty-inventory">Belum ada scroll untuk dipelajari. Beli scroll di toko.</div>')+'<h2>Jurus dikuasai <span class="count">('+p.learned.length+')</span></h2>'+(p.learned.length?'<div class="scroll-grid">'+p.learned.map(id=>scrollCard(G.scrollById[id],'equip')).join('')+'</div>':'<div class="empty-inventory">Pelajari scroll untuk membuka jurus baru secara permanen.</div>')+'</section>';
+}
+function profile(){main.innerHTML='<section class="panel screen"><h1>Profil Ninja</h1><p>Perjalanan '+escapeHTML(p.name)+' dari Desa Kazehara.</p><div class="grid2"><div class="skillCard" style="text-align:center">'+cv(p.look,p.element,'','fighter')+'<h2>'+escapeHTML(p.name)+'</h2><p>Lv. '+p.level+' · '+G.rank(p)+' · '+G.elements[p.element].name+'</p>'+meter('EXP',p.xp,G.threshold(p.level),'#80c79a')+'</div><div class="stats">'+[['HP maksimum',G.maxHP(p)],['Chakra maksimum',G.maxCP(p)],['Kelincahan',G.agility(p)],['Peluang kritis',Math.round(G.critRate(p)*1000)/10+'%'],['Peluang menghindar',Math.round(G.dodgeRate(p)*100)+'%'],['Kemenangan',p.wins],['Kekalahan',p.losses],['Gold',p.gold],['Misi unik',Object.keys(p.completed).length+'/'+G.allMissions.length]].map(([k,v])=>'<div class="stat">'+k+'<strong>'+v+'</strong></div>').join('')+'</div></div></section>'}
+function battle(){if(!b){page='missions';return missions()}const e=G.elements[p.element],m=b.mission;let s=e.skills;const bind=b.self?.bind>0,status=o=>Object.entries(o||{}).filter(x=>x[1]>0).map(([k,n])=>G.statusName[k]+' '+n).join(' · '),mine=status(b.self),theirs=status({burn:b.burn,...b.foe}),team=(b.allies||[]).map(id=>G.allies.find(x=>x.id===id).name).join(', '),total=(b.stage||0)+G.foeCount(m),cd=k=>G.scrollCooldown(b,k);const action=(key,icon,name,desc,disabled=false)=>'<button class="action" data-act="'+key+'" '+(disabled?'disabled':'')+'><b>'+icon+'</b><span><strong>'+name+'</strong><small>'+desc+'</small></span></button>';
+main.innerHTML='<section class="scene battle"><div class="battle-top"><div class="fighter-card"><strong>'+escapeHTML(p.name)+' · Lv. '+p.level+'</strong>'+meter('HP',b.hp,G.maxHP(p),'#dc7267')+meter('Chakra',b.cp,G.maxCP(p),'#61b5ed')+(mine||team?'<span class="sub">'+[mine,team&&'Tim: '+team].filter(Boolean).join(' · ')+'</span>':'')+'</div><div class="fighter-card"><strong>'+m.enemy+' · Lv. '+m.level+'</strong>'+meter('HP',b.enemyHP,m.hp,'#dc7267')+'<span class="sub">'+[total>1?'Lawan '+((b.stage||0)+1)+'/'+total:m.name,theirs,!b.done&&G.foeReady(b)&&'Siap memakai jurus!'].filter(Boolean).join(' · ')+'</span></div></div><div class="fighters">'+cv(p.look,p.element,'','fighter')+cv(1,'tanah',m.type,'fighter enemy')+'</div><div class="turn">'+(b.done?(b.result==='win'?'Misi selesai':'Pertarungan selesai'):'Giliran '+b.turn)+'</div></section>'+
+(b.done?'<section class="panel result"><h2>'+(b.result==='win'?'Kemenangan!':'Belum berhasil')+'</h2><p>'+(b.result==='win'?'+'+m.xp+' EXP · +'+m.gold+' gold'+(b.gained?' · Naik '+b.gained+' level!':''):'Kembali ke desa dan coba lagi. Tidak ada gold atau EXP yang hilang.')+'</p><button class="primary" data-finish="village">Kembali ke desa</button> <button data-finish="'+(m.kind||'missions')+'">Tantangan lainnya</button></section>':'<section class="panel battle-controls"><div class="actions">'+action('attack','✦','Serangan dasar','0 chakra')+action('skill0',e.symbol,s[0].name,bind?'Jurus terkunci':b.cool?'Cooldown '+b.cool:'Chakra '+s[0].cost,bind||b.cp<s[0].cost||b.cool>0)+action('skill1',e.symbol,s[1].name,p.level<3?'Terbuka Lv. 3':bind?'Jurus terkunci':b.cool?'Cooldown '+b.cool:'Chakra '+s[1].cost,bind||p.level<3||b.cp<s[1].cost||b.cool>0)+action('tai','✊\uFE0E','Pukulan Beruntun',cd('tai')?'Cooldown '+cd('tai'):G.taiCost+' chakra · '+G.taiHP(p)+' HP',!G.canTai(p,b))+action('gen','☾','Kabut Mimpi',p.level<G.genLevel?'Terbuka Lv. '+G.genLevel:bind?'Jurus terkunci':cd('gen')?'Cooldown '+cd('gen'):'Chakra '+G.genCost,!G.canGen(p,b))+action('charge','◉','Fokus chakra','+35 chakra')+action('guard','◆','Bertahan','Kurangi damage')+action('potion','✚','Ramuan','Dimiliki '+p.potions,!G.canPotion(p,b))+'</div><div class="battle-scroll-head">Jurus scroll <span>'+p.equipped.length+' / '+G.equipLimit+'</span></div>'+(p.equipped.length?'<div class="actions scroll-actions">'+p.equipped.map(id=>{const sc=G.scrollById[id],el=G.elements[sc.element],cd=G.scrollCooldown(b,id);return '<button class="action scroll-action" style="--el-color:'+el.color+'" data-act="scroll:'+id+'" '+(G.canCastScroll(p,b,id)?'':'disabled')+'><b>'+el.symbol+'</b><span><strong>'+sc.name+'</strong><small>'+(bind?'Jurus terkunci':cd?'Cooldown '+cd:b.cp<sc.cost?'Chakra kurang ('+sc.cost+')':'Chakra '+sc.cost)+'</small></span></button>'}).join('')+'</div>':'<p class="battle-scroll-empty">Tidak ada jurus scroll terpasang. Kelola jurus di inventaris sebelum misi.</p>')+'</section>')+
+'<section class="panel log" aria-live="polite"><strong>Catatan pertarungan</strong>'+b.logs.slice(0,20).map(l=>'<p>'+escapeHTML(l)+'</p>').join('')+'</section>';
+}
+async function playTurn(key){
+ if(animating||!b||b.done)return;
+ const before={hp:b.hp,cp:b.cp,enemyHP:b.enemyHP,level:p.level,maxHP:G.maxHP(p),maxCP:G.maxCP(p)},foe=b.mission;
+ if(!G.act(p,b,key))return;
+ save();animating=true;
+ const scene=main.querySelector('.battle'), name=b.last.replace(' (kritis)','');
+ const buttons=Array.from(document.querySelectorAll('button')).filter(x=>!x.disabled);
+ buttons.forEach(x=>x.disabled=true);
+ try{await BattleFX.play(scene,{key:{tai:'attack',gen:'charge'}[key]||key,element:b.lastTurn.element||p.element,ultimate:b.lastTurn.ultimate,name,turn:b.lastTurn,before,after:{hp:b.hp,cp:b.cp,enemyHP:b.lastTurn.cleared?0:b.enemyHP},enemyName:foe.enemy,enemyMax:foe.hp});}
+ catch(err){console.warn('Animasi dilewati:',err);}
+ finally{animating=false;buttons.forEach(x=>x.disabled=false);render();}
+}
+function render(){sidebar();if(!p)creation();else({farm,dojo,village,missions,hunt,arena,hq,pets,gear,talent,guild,academy,shop,inventory,profile,battle}[page]||village)();draw()}
+function navigate(dest){if(!p||animating)return;if(b&&!b.done){showModal('Tinggalkan pertarungan?','Misi akan dianggap gagal. Tidak ada hadiah yang diperoleh.','<button data-retreat="'+dest+'">Tinggalkan misi</button><button class="primary" data-close>Terus bertarung</button>');return}if(b){b=null;save()}page=dest;render();scrollTo(0,0)}
+function showModal(title,body,actions){modal.hidden=false;modal.innerHTML='<div class="panel" role="dialog" aria-modal="true" aria-label="'+title+'"><h2>'+title+'</h2><p>'+body+'</p><div class="row">'+actions+'</div></div>';modal.querySelector('button')?.focus()}
+function closeModal(){modal.hidden=true;modal.innerHTML=''}
+document.addEventListener('input',ev=>{if(ev.target.id==='name')draft.name=ev.target.value});
+document.addEventListener('submit',ev=>{if(ev.target.id!=='createForm')return;ev.preventDefault();try{p=G.create(draft.name,draft.element,draft.look);page='village';save();render();toast('Karakter berhasil dibuat!')}catch{toast('Isi nama ninja terlebih dahulu.')}});
+document.addEventListener('click',ev=>{
+ const btn=ev.target.closest('button');if(!btn||btn.disabled||animating)return;const d=btn.dataset;
+ if(btn.id==='settings'||'options'in d){showModal('Pengaturan','Progres tersimpan pada browser ini. Menghapus data atau berganti perangkat dapat menghilangkan progres.',(p?'<button data-sound>Suara minigame: '+(p.sound?'nyala':'mati')+'</button><button data-reset>Mulai ulang game</button>':'')+'<button class="primary" data-close>Tutup</button>');return}
+ if('sound'in d&&p){p.sound=!p.sound;Mini.sound=p.sound;save();btn.textContent='Suara minigame: '+(p.sound?'nyala':'mati');return}
+ if('close'in d){closeModal();return}
+ if('reset'in d){showModal('Hapus progres?','Semua level, gold, dan misi akan dihapus secara permanen dari browser ini.','<button data-confirmreset>Ya, hapus</button><button class="primary" data-close>Batal</button>');return}
+ if('confirmreset'in d){p=null;b=null;draft={name:'',element:'api',look:0};page='village';try{localStorage.removeItem(KEY)}catch{}closeModal();render();return}
+ if('retreat'in d){p.losses++;b=null;page=d.retreat;closeModal();save();render();return}
+ if('lookpick'in d){draft.look=+d.lookpick;creation();draw();return}
+ if('elementpick'in d){draft.element=d.elementpick;creation();draw();return}
+ if(page==='farm'&&p){
+  if('guard'in d){guardFarm();return}
+  if(d.plot){const r=G.tapPlot(p,+d.plot);if(r){save();render();main.querySelector('[data-plot="'+d.plot+'"]').focus();toast(r.text)}return}
+  if(d.seed){G.pickSeed(p,d.seed);save();render();main.querySelector('[data-seed="'+d.seed+'"]').focus();return}
+  if('craft'in d){if(G.craftPotion(p)){save();render();toast('Satu ramuan siap dipakai bertarung!')}return}
+  if('sellcrops'in d){const v=G.sellExtra(p);if(v){save();render();toast('Bahan terjual, +'+v+' gold.')}return}
+ }
+ if(page==='dojo'&&p){
+  if(d.train){train(+d.train);return}
+  if(d.free){Mini.play({ids:[d.free]},score=>{if(score!=null)toast('Skor '+score+'. Main bebas tidak memberi hadiah.')});return}
+  if('duo'in d){Mini.play({ids:'party',n:2},()=>{});return}
+ }
+ if(d.nav){navigate(d.nav);return}
+ if(d.mission){const m=G.allMissions.find(x=>x.id===d.mission);if(m&&p.level>=m.level){b=G.begin(p,m);page='battle';save();render()}return}
+ if('exam'in d&&page==='hq'){Mini.play({ids:['ayam']},score=>{
+  if(score==null)return;
+  if(score<60){toast('Skor '+score+'. Tahap 1 butuh 60, coba lagi.');return}
+  b=G.begin(p,G.exam);page='battle';save();render();toast('Tahap 1 lulus! Hadapi para penguji.');
+ });return}
+ if('daily'in d&&page==='hq'){const z=G.claimDaily(p);if(z){save();render();toast('Hadiah harian: +'+(z.gold?z.gold+' gold':z.potions?z.potions+' ramuan':z.xp+' EXP')+(z.gained?'. Kamu naik level!':'.'))}return}
+ if(d.hire&&page==='guild'){if(G.hireAlly(p,d.hire)){save();render();toast('Teman siap ikut misi berikutnya!')}return}
+ if(d.act&&b&&!b.done){playTurn(d.act);return}
+ if(d.finish){b=null;page=d.finish;save();render();return}
+ if(d.adoptpet&&page==='pets'){if(G.adoptPet(p,d.adoptpet)){save();render();toast('Pendamping diadopsi!')}return}
+ if(d.setpet&&page==='pets'){if(G.setPet(p,d.setpet)){save();render();toast('Pendamping diperbarui.')}return}
+ if(d.buygear&&page==='gear'){if(G.buyGear(p,d.buygear)){save();render();toast('Perlengkapan aktif!')}return}
+ if(d.traintalent&&page==='talent'){if(G.trainTalent(p,d.traintalent)){save();render();toast('Bakat meningkat!')}return}
+ if(d.joinschool&&page==='guild'){if(G.joinSchool(p,d.joinschool)){save();render();toast('Perguruan diperbarui!')}return}
+ if(d.scrollfilter&&page==='shop'){scrollFilter=d.scrollfilter;render();return}
+ if(d.buyscroll&&page==='shop'){if(G.buyScroll(p,d.buyscroll)){save();render();toast('Scroll dibeli! Pelajari di inventaris.')}return}
+ if(d.learnscroll&&page==='inventory'){if(G.learnScroll(p,d.learnscroll)){save();render();toast(G.scrollById[d.learnscroll].name+' dipelajari'+(p.equipped.includes(d.learnscroll)?' dan dipasang!':'!'))}return}
+ if(d.equipskill&&page==='inventory'){if(G.toggleEquip(p,d.equipskill)){save();render();toast(p.equipped.includes(d.equipskill)?'Jurus dipasang!':'Jurus dilepas.')}return}
+ if(d.buy){if(G.buy(p,d.buy)){save();render();toast(d.buy==='potion'?'Ramuan dibeli!':'Daya serangan meningkat!')}return}
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!modal.hidden)closeModal()});
+document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();if(p)navigate('village')});
+render();

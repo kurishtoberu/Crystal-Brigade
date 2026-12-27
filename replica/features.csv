@@ -1,0 +1,27 @@
+feature,area,priority,original,clone,notes
+Turn-based battle against NPC,battle,must,yes,yes,Already in index.html
+Village map as home with tappable buildings,village,must,yes,yes,Sudah ada
+Mission board with selectable missions and rewards,mission,must,yes,yes,Sudah ada
+Player XP and level,progression,must,yes,yes,Sudah ada
+Attribute points per level across five elements,progression,must,yes,yes,"Kuil Bakat: 5 jalur, 1 poin per level"
+CP bar spent on skills,battle,must,yes,yes,Sudah ada
+Charge action to recover CP,battle,must,yes,yes,Sudah ada
+Several skills with cooldowns,battle,must,yes,yes,Ditambah Pukulan Beruntun dan Kabut Mimpi
+Academy to preview and buy skills,academy,must,yes,yes,Akademi dan scroll di toko
+Element choice limited to two,academy,must,yes,yes,Tiga setelah lulus ujian
+Shop for weapons and consumables,shop,must,yes,yes,Sudah ada
+Gold currency,economy,must,yes,yes,Koin
+Agility decides turn order,battle,should,yes,yes,"agility, foeAgility, opening"
+Dodge and critical rate,battle,should,yes,yes,"critRate, dodgeRate"
+Status effects (burn stun sleep bleed),battle,should,yes,yes,Ditambah kunci jurus
+Rank exam with multiple stages,mission,should,yes,yes,Level 5: minigame lalu 4 lawan
+Pet that helps in battle,pet,should,yes,yes,Bertindak tiap 3 giliran
+Recruit 1 to 2 allies for a battle,social,should,yes,yes,"Teman simulasi: Sena, Toma, Rui"
+Character appearance editor,style,should,yes,no,
+Talent tree after the rank exam,progression,could,yes,no,
+Daily reward wheel,economy,could,yes,yes,Undian harian di Markas
+Player versus player arena,arena,could,yes,no,Needs accounts and a server
+Clans with buildings and reputation,clan,could,yes,no,Needs accounts and a server
+Premium currency and paid membership,economy,could,yes,no,Needs payments and a server; not recommended for a prototype
+Original names characters art music and skill names,content,could,yes,skip,Owned by the publisher; ours must be original
+Original player base and accounts,social,could,yes,skip,Belongs to the publisher
