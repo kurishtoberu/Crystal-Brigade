@@ -17,7 +17,7 @@ Status effects (burn stun sleep bleed),battle,should,yes,yes,Ditambah kunci juru
 Rank exam with multiple stages,mission,should,yes,yes,Level 5: minigame lalu 4 lawan
 Pet that helps in battle,pet,should,yes,yes,Bertindak tiap 3 giliran
 Recruit 1 to 2 allies for a battle,social,should,yes,yes,"Teman simulasi: Sena, Toma, Rui"
-Character appearance editor,style,should,yes,no,
+Character appearance editor,style,should,yes,yes,10 rambut; warna rambut dan kulit; bisa diubah dari profil
 Talent tree after the rank exam,progression,could,yes,no,
 Daily reward wheel,economy,could,yes,yes,Undian harian di Markas
 Player versus player arena,arena,could,yes,no,Needs accounts and a server
@@ -25,3 +25,9 @@ Clans with buildings and reputation,clan,could,yes,no,Needs accounts and a serve
 Premium currency and paid membership,economy,could,yes,no,Needs payments and a server; not recommended for a prototype
 Original names characters art music and skill names,content,could,yes,skip,Owned by the publisher; ours must be original
 Original player base and accounts,social,could,yes,skip,Belongs to the publisher
+Daily hunting bosses with fixed attack cycle,hunt,should,yes,yes,Pondok Perburuan: 4 bos; sekali menang per hari
+Blacksmith forging from boss materials,gear,should,yes,yes,4 senjata; tingkat 1 sampai 5
+Rune code-breaking exam stage,mission,should,yes,yes,Tebak Segel; juga ada di Ninja Sage
+Rematch button after battle,battle,could,yes,yes,Ninja Sage v0.70
+Boss Rush (boss lineup in a row),hunt,could,yes,no,Ninja Sage v0.64; aslinya multiplayer
+Seasonal events,event,could,yes,no,Ninja Sage

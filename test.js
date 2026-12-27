@@ -48,4 +48,27 @@ h=hero('api',2);f=JSON.parse(JSON.stringify({mission:{id:'m1',enemy:'Roh Bambu',
 assert(G.canTai(h,f)&&G.act(h,f,'attack',mid));
 const lama=G.migrate({name:'Lama',element:'air',look:0,level:6,xp:0,gold:7,potions:1,boost:0,completed:{},talents:{power:2,vital:1,focus:1},learned:['bara-lotus','busur-kilat','pilar-jade']});
 assert.equal(lama.learned.length,3);assert.equal(G.talentPoints(lama),1);
+// ---------- bos harian, pandai besi, segel ----------
+h=hero('api',3);h.activePet=null;const boss=M('b1');f=G.begin(h,boss);
+assert.equal(G.foeMove(f),null);G.act(h,f,'charge',mid);assert.equal(G.foeMove(f).effect,'bind');f.foeTurns=4;assert.equal(G.foeMove(f),null);
+// pukulan berat: menjatuhkan satu teman kecuali ditahan, dan Kabut Mimpi hanya satu giliran
+for(const [key,n] of [['guard',2],['charge',1]]){const b=G.begin(h,boss);b.allies=['sena','toma'];b.hp=999;b.foeTurns=3;G.act(h,b,key,mid);assert.equal(b.allies.length,n)}
+f=G.begin(h,boss);G.act(h,f,'gen',mid);assert.equal(f.foe.sleep,0);
+// memulihkan diri tidak melebihi HP penuh
+{const k=hero('api',5),b=G.begin(k,M('b2'));b.foeTurns=4;G.act(k,b,'charge',mid);assert.equal(b.enemyHP,M('b2').hp)}
+// kalah boleh diulang, menang sekali sehari, bahan dipakai menempa
+f=G.begin(h,boss);f.hp=1;f.foeTurns=0;G.act(h,f,'charge',mid);assert.equal(f.result,'lose');assert.equal(G.bossDone(h,boss),false);
+f=G.begin(h,boss);f.enemyHP=1;G.act(h,f,'attack',mid);assert.equal(h.mats.kunai,2);assert(G.bossDone(h,boss));assert.equal(G.bossDone(h,boss,'2000-1-1'),false);assert.throws(()=>G.begin(h,boss));
+h.gold=200;const dmg=G.getBonus(h,'damage');assert(G.forge(h,'kunai'));assert.equal(h.gold,140);assert.equal(h.mats.kunai,0);assert.equal(G.getBonus(h,'damage'),dmg+6);assert.equal(G.forge(h,'kunai'),false);
+h.mats.kunai=99;h.gold=9999;while(G.forge(h,'kunai'));assert.equal(h.weapons.kunai,5);assert.equal(G.getBonus(h,'damage'),dmg+14);assert.equal(G.setGear(h,'palu'),false);
+h.weapons.kunai=77;h.mats.kunai=-4;h.gear.push('palsu','palu');G.migrate(h);assert.deepEqual(h.gear,['kunai']);assert.equal(h.weapons.kunai,5);assert.equal(h.mats.kunai,undefined);
+assert.deepEqual(G.checkSeal(['api','api','air','petir'],['api','air','api','api']),['ok','near','near','no']);assert.equal(G.newSeal().length,4);
+// ---------- perlengkapan 5 slot dan penampilan ----------
+// satu item per slot, senjata toko dan senjata tempa saling menggantikan
+assert(G.buyGear(h,'blade'));assert.deepEqual(h.gear,['kunai']);assert(G.setGear(h,'blade'));assert.deepEqual(h.gear,['blade']);assert(G.setGear(h,'kunai'));assert.deepEqual(h.gear,['kunai']);
+assert.equal(G.buyGear(h,'palu'),false);assert(G.setGear(h,'robe'));assert.equal(h.gear.length,2);assert(G.setGear(h,'robe'));assert.deepEqual(h.gear,['kunai']);assert.equal(G.setGear(h,'crown'),false);
+// simpanan lama: tiga perlengkapan dan senjata tempa tetap terpasang
+const v6=G.migrate({name:'V6',element:'api',look:0,level:5,xp:0,gold:1,potions:0,boost:0,completed:{},gear:['charm','vest','seal'],weapons:{palu:2},weapon:'palu'});
+assert.deepEqual([...v6.gear].sort(),['charm','palu','seal','vest']);assert(!('weapon'in v6));assert.equal(v6.ownedGear.includes('vest'),true);assert.deepEqual(G.migrate(JSON.parse(JSON.stringify(v6))).gear,v6.gear);
+assert.equal(v6.appearance,undefined);assert(G.setAppearance(v6,{gender:'x',hairStyle:99,hairColor:3,skinColor:-1},9));assert.deepEqual(v6.appearance,{gender:'pria',hairStyle:0,hairColor:3,skinColor:1});assert.equal(v6.look,0);
 console.log('Semua tes lolos');

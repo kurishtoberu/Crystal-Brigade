@@ -1,4 +1,4 @@
-# Shinobi Legacy v0.6
+# Shinobi Legacy v0.7
 
 Gabungan Shinobi Legacy v0.5 dan Fight Spirit Brigade. Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
 
@@ -7,7 +7,8 @@ Gabungan Shinobi Legacy v0.5 dan Fight Spirit Brigade. Klik dua kali `index.html
 - `app.js`: semua layar dan tombol.
 - `mini.js`: 9 minigame dan mode berdua.
 - `farm-art.js`: pemanggil gambar di `img/` (tanaman, pendamping, ikon latihan).
-- `art/`: gambar sumber dan `hapus-latar.py` untuk memotongnya.
+- `gear-art.js`, `appearance-art.js`, `element-art.js`: gambar perlengkapan, rambut dan wajah, lambang elemen (dari situs v0.9).
+- `art/`: gambar sumber dan `hapus-latar.py` untuk memotongnya. Bila `hero-sprites.png` diganti, jalankan `python art/buat-masker-kulit.py`.
 - `battle-fx.js`, `sprite-art.js`: animasi pertarungan dan gambar karakter.
 - `test.js`: tes aturan. Jalankan `node test.js`.
 
@@ -17,6 +18,10 @@ Gabungan Shinobi Legacy v0.5 dan Fight Spirit Brigade. Klik dua kali `index.html
 - `trainReward`: hadiah latihan. `uyoDamage`: bonus serangan Uyo.
 - `missions`, `hunts`, `duels`, `exam`: lawan dan hadiah. `skill` adalah jurus lawan tiap 3 giliran, `next` adalah lawan berikutnya.
 - `agility`, `foeAgility`: siapa yang menyerang dulu. `allies`: teman bayaran. `dailyPrizes`: hadiah harian.
+- `bosses`: bos harian. `pattern` adalah urutan serangannya. `weapons`: senjata pandai besi.
+- `shopGears`: perlengkapan toko, satu aktif per `gearSlots`. Senjata toko dan senjata tempa memakai slot yang sama.
+- `hairstyles`, `hairColors`, `skinColors`: pilihan penampilan. `elementGuide`: teks panduan elemen.
+- `sealSize`, `sealTries`: panjang segel dan jumlah percobaan di Tebak Segel.
 
 ## Versi asli
 - `shinobi-v0.5-asli/`: berkas dari situs, tidak diubah. Hanya di komputer lokal, tidak ikut ke GitHub.

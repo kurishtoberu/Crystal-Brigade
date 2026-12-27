@@ -2,6 +2,8 @@
    at render time, preserving full-resolution transparent source sheets. */
 (function(root){
  const sheets={hero:new Image(),enemy:new Image()};
+ // Satu berkas per bos: img/bos-<id>.png. Bos yang tidak ada di sini memakai gambar lawan biasa.
+ const bosses={b1:new Image(),b2:new Image(),b3:new Image(),b4:new Image()};
  const regions={
   heroes:[
    {box:[0,108,523,829],clip:[[0,0],[523,0],[523,278],[506,300],[506,1024],[0,1024]]},
@@ -17,12 +19,13 @@
  };
  function paint(canvas){
   const type=canvas.dataset.type, i=Number(canvas.dataset.look)||0;
-  const im=type?sheets.enemy:sheets.hero;
-  if(!im.complete||!im.naturalWidth)return false;
-  const region=type?regions.enemies[type]:regions.heroes[i%3];if(!region)return false;
+  const solo=bosses[type],im=solo||(type?sheets.enemy:sheets.hero);
+  if(!im.complete||!im.naturalWidth)return !!solo;
+  const region=solo?{box:[0,0,im.naturalWidth,im.naturalHeight]}:type?regions.enemies[type]:regions.heroes[i%3];if(!region)return false;
   const c=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
   c.clearRect(0,0,W,H);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-  const [sx,sy,sw,sh]=region.box;
+  const data=canvas.dataset.appearance?.split(',');const a=!type&&data?.length===4?Game.normalizeAppearance({gender:data[0],hairStyle:+data[1],hairColor:+data[2],skinColor:+data[3]}):null;
+  const [sx,sy,sw,sh]=a?[region.box[0],65,region.box[2],872]:region.box;
   const scale=Math.min((W-12)/sw,(H-18)/sh);
   const dw=sw*scale,dh=sh*scale,x=(W-dw)/2,y=H-11-dh;
   // A simple ground contact shadow; the character remains transparent.
@@ -31,11 +34,14 @@
   let shadow=c.createRadialGradient(0,0,0,0,0,Math.min(W*.4,dw*.5));
   shadow.addColorStop(0,'#0b172176');shadow.addColorStop(1,'#0b172100');
   c.fillStyle=shadow;c.beginPath();c.arc(0,0,Math.min(W*.4,dw*.5),0,Math.PI*2);c.fill();c.restore();
+  window.GearArt?.layer(canvas,'back');
   c.save();c.translate(x,y);c.scale(scale,scale);c.translate(-sx,-sy);
-  c.beginPath();region.clip.forEach(([px,py],j)=>j?c.lineTo(px,py):c.moveTo(px,py));c.closePath();c.clip();
-  c.drawImage(im,0,0);c.restore();
+  if(region.clip){c.beginPath();region.clip.forEach(([px,py],j)=>j?c.lineTo(px,py):c.moveTo(px,py));c.closePath();c.clip();}
+  if(a&&window.AppearanceArt)window.AppearanceArt.paint(c,im,region,i%3,a);else c.drawImage(im,0,0);c.restore();
+  window.GearArt?.layer(canvas,'front');
   canvas.classList.add('sprite-art');return true;
  }
  for(const [kind,im] of Object.entries(sheets)){im.onload=()=>document.querySelectorAll('canvas[data-look]').forEach(paint);im.src=kind==='hero'?'hero-sprites.png':'enemy-sprites.png';}
- root.SpriteArt={paint};
+ for(const [id,im] of Object.entries(bosses)){im.onload=()=>document.querySelectorAll('canvas[data-type="'+id+'"]').forEach(paint);im.src='img/bos-'+id+'.png';}
+ root.SpriteArt={paint,bosses};
 })(window);

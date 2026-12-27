@@ -155,3 +155,89 @@ body:has(#arena:not([hidden])) #toast{display:none!important}
 @keyframes sway{0%,100%{rotate:-3deg}50%{rotate:3deg}}
 @keyframes sneak{0%,100%{translate:5px 0;rotate:3deg}50%{translate:-7px -3px;rotate:-4deg}}
 @media(prefers-reduced-motion:reduce){.pet-icon,.collectible-icon img,.plant-slot img,.raid-alert img{animation:none!important}}
+.seal-rows{display:grid;gap:8px;max-width:560px;margin:12px 0}.seal-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rune{display:grid;justify-items:center;align-content:center;gap:2px;min-height:74px;padding:6px;border:1px solid var(--line);border-radius:8px;background:#17232c;font-size:13px}.rune b{font-size:22px;line-height:1}.rune small{font-size:11px}
+.rune.ok{background:#24513a;border-color:var(--green)}.rune.near{background:#54431f;border-color:var(--gold)}.rune.no{opacity:.72}.seal-row.now .rune{border-style:dashed}
+.seal-keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;max-width:560px;margin:14px 0}
+.battle:has(.boss){min-height:500px}.battle .fighter.boss{height:350px;max-width:374px}
+@media(max-width:610px){.battle:has(.boss){min-height:400px}.battle .fighter.boss{flex:none;height:auto;width:68%;max-width:none;margin-left:-16%}}
+/* Original Kazehara equipment wardrobe, separate from the attribute allocation. */
+.wardrobe-heading{font:700 25px Georgia;margin:20px 0 12px;color:#f0ddba}
+.wardrobe{display:grid;grid-template-columns:minmax(280px,.95fr) minmax(0,1.35fr);gap:14px;margin-bottom:18px;border:1px solid #4e635f;border-radius:14px;overflow:hidden;background:#18292f;padding:12px}
+.wardrobe-showcase{min-width:0;display:flex;flex-direction:column;gap:10px}
+.wardrobe-stage{height:310px;position:relative;overflow:hidden;isolation:isolate;border:1px solid #816e50;border-radius:10px;background:linear-gradient(90deg,#132b36a0,#18262a50),repeating-linear-gradient(90deg,#493a2c 0,#493a2c 4px,#755f4230 5px,#755f4230 70px),linear-gradient(#455c56 0 72%,#4e4938 72%)}
+.wardrobe-stage:before{content:'';position:absolute;inset:12px 15px 48px;border:2px solid #daca9f35;border-radius:46% 46% 0 0;background:radial-gradient(ellipse at 50% 15%,#c7c99755,transparent 65%);z-index:-1}
+.stage-glow{position:absolute;width:85%;height:35%;left:7.5%;bottom:12%;border-radius:50%;background:radial-gradient(ellipse,#c1a9682d,transparent 69%);filter:blur(5px)}
+.stage-character{position:absolute;inset:0 0 45px;display:grid;place-items:center}
+.wardrobe-stage .fighter{position:static!important;transform:none!important;width:260px;height:300px;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 7px 7px #121a20aa)}
+.stage-pet{position:absolute;bottom:7px;left:12px;font-size:45px;filter:drop-shadow(2px 4px 4px #121a20)}
+.stage-caption{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#142128e6;border-top:1px solid #b79b5c44;padding:10px 13px;color:#ebdcb8}.stage-caption span{font-size:13px;color:#b5c7c8}
+.wardrobe-slots{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.wardrobe-slot{display:flex;text-align:left;align-items:center;min-height:67px;gap:8px;padding:5px 7px;background:#23363c;border:1px solid #455c60;border-radius:8px;min-width:0}
+.wardrobe-slot.selected{border-color:#e2bd78;background:#344a44;box-shadow:inset 0 0 0 1px #e2bd7855}
+.wardrobe-slot>span:last-child{min-width:0}.wardrobe-slot small,.wardrobe-slot strong{display:block;line-height:1.2}.wardrobe-slot small{font-size:12px;color:#b5c7c7;margin-bottom:4px}.wardrobe-slot strong{font-size:13px;color:#f1e4ca;overflow-wrap:anywhere}
+.slot-art{flex:none;width:46px;height:46px;display:grid;place-items:center;border:1px solid #63736a;background:#172830;border-radius:8px;overflow:hidden}.slot-empty{font-size:22px;color:#7a918b}.slot-pet{font-size:29px}
+.gear-thumb{display:grid;place-items:center;position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 45%,var(--item-color,#80b9b0) 0%,#29454e 65%,#16282f 100%);width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden}
+.gear-thumb canvas{height:100%;width:100%;object-fit:contain;filter:drop-shadow(2px 3px 2px #12232b88)}.slot-art .gear-thumb{border-radius:5px}.pet-thumb{font-size:64px}
+.wardrobe-inventory{min-width:0;padding:8px 10px 0;display:flex;flex-direction:column}
+.wardrobe-inventory-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.wardrobe-inventory-head h2{font:700 25px Georgia;color:#ecd6b1;margin:0}.wardrobe-inventory-head p{font-size:14px;margin:5px 0 9px}
+.gear-tabs{display:flex;gap:8px;margin:12px 0}.gear-tabs button{flex:1;min-height:42px}.gear-tabs button.selected{background:#3b544a;border-color:#d8b574;color:#ffe1a4}
+.wardrobe-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.wardrobe-item{min-width:0;display:flex;flex-direction:column;padding:7px;border-radius:9px;border:1px solid #526769;background:#263a42;gap:6px}
+.wardrobe-item.equipped{border-color:#a8ca90;box-shadow:inset 0 0 0 1px #a8ca9040}.item-art-wrap{position:relative}.gear-rarity{position:absolute;top:5px;left:5px;background:#17262ce0;border-radius:4px;padding:3px 5px;font-size:11px;color:#eee4c8}.gear-active{position:absolute;bottom:4px;left:4px;right:4px;text-align:center;border-radius:4px;background:#214e42df;color:#d6f4c4;font-size:11px;padding:3px}.wardrobe-item h3{margin:2px 0 0;font-size:15px;line-height:1.2;color:#f1e6cc;overflow-wrap:anywhere}.wardrobe-item p{font-size:13px;color:#b8d6be;margin:0;line-height:1.3}.wardrobe-item>small{font-size:12px;color:#b8c5c7;margin-top:auto}.wardrobe-item button{font-size:13px;padding:8px 5px;min-height:42px;white-space:normal}.gear-note{font-size:13px;margin-top:16px;color:#a1b2b7}.profile-stat-only{display:block}.profile-stat-only .profile-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.wardrobe{grid-template-columns:1fr;padding:9px}.wardrobe-stage{height:285px}.wardrobe-slots{grid-template-columns:repeat(3,minmax(0,1fr))}.wardrobe-slot{flex-direction:column;text-align:center;min-height:94px;gap:3px;padding:5px}.wardrobe-slot strong{font-size:12px}.wardrobe-slot small{margin-bottom:2px}.wardrobe-inventory{padding:5px 0}.profile-stat-only .profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.wardrobe-items{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.wardrobe-items{grid-template-columns:repeat(2,minmax(0,1fr))}.wardrobe-slot small{font-size:11px}.stage-caption span{font-size:11px}}
+/* Character editor: live full-body preview, independent appearance options. */
+.character-creator{width:min(100%,1050px);margin:12px auto 22px;overflow:hidden;border:1px solid #65776a;background:linear-gradient(145deg,#2d4548,#17282e 60%);box-shadow:0 20px 60px #10191d88;border-radius:15px}
+.creator-header{padding:19px 24px 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #677769;gap:15px;background:linear-gradient(90deg,#344f50,#263c41)}
+.creator-header h1{margin:0;color:#f5e2bc;font:700 clamp(25px,4vw,36px) Georgia}.creator-header p{margin:5px 0 0;color:#c1d0cc;font-size:14px}.creator-emblem{display:grid;place-items:center;font:700 32px Georgia;width:51px;height:51px;border:1px solid #d2a86c;border-radius:50%;color:#f1d6a3;background:#273b3d}
+.creator-layout{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,1.1fr);gap:22px;padding:22px;margin:0;align-items:start}
+.creator-preview{display:flex;flex-direction:column;gap:12px;min-width:0}
+.creator-scene{position:relative;isolation:isolate;overflow:hidden;min-height:460px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(0deg,#14282c90,#163039aa),url('village.png') center/cover;border:1px solid #8c8262;border-radius:10px}
+.creator-halo{position:absolute;top:7%;left:12%;right:12%;bottom:13%;border:1px solid #e9d7aa44;border-radius:46% 46% 0 0;background:radial-gradient(ellipse at 50% 45%,#d4dfb64d,#203a4177 68%);z-index:-1}
+.creator-avatar{display:grid;place-items:center;width:100%;min-height:375px;padding:10px 0 36px}
+.creator-sprite{width:min(100%,360px);height:auto;aspect-ratio:260/300;filter:drop-shadow(0 9px 6px #101b25a0)}
+.creator-caption{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:13px;background:#182d34e8;border-top:1px solid #bd9c7050}.creator-caption strong{display:block;font-size:23px;color:#f4e9d3;overflow-wrap:anywhere}.creator-caption span{display:block;font-size:14px;margin-top:4px}
+.random-appearance{min-height:46px;border-color:#93865f;color:#f0d4a4;background:#314745;font-weight:700}
+.creator-controls{display:flex;flex-direction:column;gap:14px;min-width:0}.appearance-field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.appearance-field>label,.appearance-label{font-size:15px;font-weight:700;color:#e7e3d2;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.appearance-label strong{font-size:13px;font-weight:500;color:#d2be95;text-align:right}
+.appearance-field input{min-height:44px;background:#172a32;border:1px solid #587071;border-radius:7px;padding:10px 12px;color:#f6f4e6;font:inherit;width:100%}
+.appearance-options{display:flex;gap:8px}.appearance-choice{min-height:42px;flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 5px;font-size:14px;background:#243b42;color:#cdd6d2;border-radius:7px}.appearance-choice.selected,.creator-elements .selected{border-color:#e9c17e;background:#42564c;color:#ffe0a5;box-shadow:inset 0 0 0 1px #ddb36b66}
+.outfit-options i{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+.hair-stepper{display:grid;grid-template-columns:44px 1fr 44px;gap:7px}.hair-stepper button{font-size:25px;line-height:1;min-height:43px;color:#f0ce91}.hair-stepper select{min-width:0;width:100%;font:inherit;color:#f1e4c8;background:#233942;border:1px solid #526b68;border-radius:7px;padding:7px 10px}
+.color-swatches{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.color-swatches .swatch{display:grid;place-items:center;aspect-ratio:1;min-height:32px;min-width:0;padding:0;background:var(--swatch);border:2px solid #192931;border-radius:6px;outline:1px solid #718080;color:white;text-shadow:0 1px 5px #000,0 0 3px #000;font-size:20px;font-weight:700}.color-swatches .swatch.selected{outline:2px solid #f7ca75;border-color:#f9e4b0;box-shadow:0 0 12px #e4c87844}
+.creator-elements{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.creator-elements .el{padding:7px 3px;min-height:48px;font-size:12px}.creator-elements .el b{font-size:19px}.creator-controls .elementDesc{font-size:13px;color:#b4c3c6;margin:0}
+.creator-submit{min-height:46px;font-size:16px;font-weight:750;margin-top:4px}.profile-head-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:760px){.creator-layout{grid-template-columns:1fr;gap:15px;padding:14px}.creator-header{padding:13px 15px}.creator-scene{min-height:300px}.creator-avatar{min-height:260px;padding:5px 0 38px}.creator-sprite{width:245px}.creator-controls{gap:14px}.color-swatches .swatch{min-height:35px;max-height:49px}.profile-head-actions{width:100%}.profile-head-actions button{flex:1}}
+@media(max-width:380px){.color-swatches{grid-template-columns:repeat(4,1fr)}.color-swatches .swatch{aspect-ratio:1.6}.creator-elements{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* Always show the actual chosen palette color, including the selected swatch. */
+.color-swatches .swatch,.color-swatches .swatch.selected,.color-swatches .swatch:hover{background:var(--swatch)!important}
+/* Two-step character creation: the Kazehara elemental altar. */
+.element-selection{width:min(100%,1100px);margin:16px auto 26px;overflow:hidden;border:1px solid #62796f;border-radius:15px;background:linear-gradient(135deg,#284044,#182b32 65%);box-shadow:0 18px 50px #080f16a0}
+.element-select-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 26px;border-bottom:1px solid #63766e;background:linear-gradient(100deg,#344e50,#253940)}
+.element-step{font-size:13px;color:#e3bf82;font-weight:700;letter-spacing:.045em}
+.element-select-header h1{font:700 clamp(25px,4vw,36px) Georgia;color:#f5e2bc;margin:3px 0 4px}.element-select-header p{color:#c0cfcd;margin:0;font-size:15px}
+.element-altar{position:relative;isolation:isolate;padding:22px 25px 24px;background:radial-gradient(ellipse at 50% 15%,#8fbca020,transparent 55%),linear-gradient(0deg,#16282ded,#1f3b40b5),url('village.png') center/cover}
+.element-character{display:flex;align-items:center;gap:12px;width:fit-content;margin:0 auto 7px;background:#1b3038d9;border:1px solid #9caa8766;padding:5px 17px 5px 8px;border-radius:70px;min-width:190px}
+.element-character-avatar{width:62px;height:69px;overflow:hidden;display:grid;place-items:center}.element-avatar{width:62px;height:69px;object-fit:contain}
+.element-character strong{font-size:17px;color:#f3e5ca;display:block;overflow-wrap:anywhere;max-width:180px}.element-character small{display:block;font-size:12px;color:#b9cbc9;margin-top:4px}
+.element-altar-heading{text-align:center;margin:13px 0 18px}.element-altar-heading h2{font:700 27px Georgia;color:#f4dfb4;margin:0}.element-altar-heading p{margin:5px 0 0;color:#b6cbc9}
+.element-card-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.element-card{position:relative;min-width:0;border:1px solid #65817a;background:linear-gradient(160deg,#243e43,#1b2e35);color:#e3e8e2;padding:11px 7px 13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;border-radius:11px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.element-card:not(:disabled):hover,.element-card.selected{border-color:var(--element-color);box-shadow:0 0 0 1px var(--element-color),0 0 22px color-mix(in srgb,var(--element-color) 25%,transparent);background:linear-gradient(155deg,color-mix(in srgb,var(--element-color) 18%,#20363c),#1a2c32)}
+.element-card:not(:disabled):hover{transform:translateY(-3px)}.element-card.selected{transform:translateY(-2px)}
+.element-card-art{width:100%;max-width:112px;aspect-ratio:1;border:1px solid var(--element-color);border-radius:12px;position:relative;overflow:hidden;box-shadow:0 4px 14px #10202888}
+.element-card-art canvas{display:block;width:100%;height:100%}.element-indicator{position:absolute;right:5px;top:5px;border-radius:50%;border:1px solid #adc5bd;background:#1b282cc9;width:20px;height:20px;display:grid;place-items:center;font-size:13px;font-weight:700}.element-card.selected .element-indicator{color:#12302a;background:var(--element-color);border-color:var(--element-color)}
+.element-card strong{font-size:21px;color:var(--element-color);line-height:1.15}.element-card>span{font-size:14px;color:#bcd0cd}
+.element-detail{margin-top:18px;background:#14262ce8;border:1px solid #53736d;border-radius:10px;min-height:118px;padding:15px;display:grid;align-items:center}
+.element-detail-content{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:13px;align-items:stretch}
+.selected-element-title{display:flex;gap:12px;align-items:center}.element-detail-symbol{min-width:42px;width:42px;height:42px;border:1px solid #63817a;background:#293f45;display:grid;place-items:center;border-radius:50%;font-size:28px;color:var(--element-color,#d6b77d)}
+.selected-element-title h2{color:var(--element-color);font-size:20px;line-height:1.2;margin:0}.selected-element-title p{font-size:14px;color:#c8d5d1;line-height:1.35;margin:6px 0 0}
+.element-skill{padding:10px;border:1px solid #435d60;background:#22373d;border-radius:8px;display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}.element-skill span{font-size:12px;color:#cfb987}.element-skill strong{font-size:15px;color:#e9eee8;overflow-wrap:anywhere}.element-skill small{font-size:13px;color:#aac3bf}
+.element-detail-empty{display:flex;justify-content:center;align-items:center;gap:15px;color:#b9cbc9;text-align:center}
+.element-selection-actions{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:17px 25px;background:#223a40;border-top:1px solid #516b68}.element-selection-actions p{font-size:14px;color:#b4c6c2;margin:0;max-width:520px}.element-selection-actions button{min-width:200px;min-height:46px;font-size:16px;font-weight:700}
+@media(max-width:700px){.element-select-header{padding:15px}.element-altar{padding:15px 12px}.element-card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.element-card{padding:8px 5px 11px}.element-card-art{max-width:85px}.element-card strong{font-size:17px}.element-card>span{font-size:12px}.element-detail-content{grid-template-columns:1fr 1fr;gap:8px}.selected-element-title{grid-column:1/-1}.element-selection-actions{flex-direction:column;align-items:stretch;padding:14px}.element-selection-actions button{width:100%}.element-detail{padding:10px}.element-select-header p{font-size:13px}.element-character{margin-bottom:5px}}
+@media(max-width:370px){.element-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.forge-icon{width:110px;margin:0 auto 8px}.guide-card{display:flex;gap:12px;align-items:center}.guide-card canvas{width:64px;height:64px;flex:none;border-radius:10px}

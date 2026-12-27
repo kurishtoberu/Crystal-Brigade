@@ -117,3 +117,11 @@ The `clone` column reflects what the current prototype already has.
 Screens 15, flows 6, entities 6. Hard parts: battle balance, enough skill and enemy
 content, art for the village and characters.
 Full core loop: M. All features including arena and clans: XL, rescope first.
+
+## Additional sources (2026-12-28)
+
+| # | source | URL | notes |
+| --- | --- | --- | --- |
+| 6 | World boss guide, 2010 | https://ninjasagz.blogspot.com/2010/10/ninja-saga-guide-hunting-world-bosses.html | Once per day, attack cycles, stun resistant, party of three, forging materials |
+| 7 | Ninja Sage rune puzzle | https://ninjasage.id/kekkai-training | 2 to 6 runes, green and yellow feedback |
+| 8 | Ninja Sage patch notes v0.61 to v0.70 | https://forum.ninjasage.id/ | Change lists only: no damage formulas or balance numbers |

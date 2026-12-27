@@ -6,6 +6,13 @@ const elements={
  petir:{name:'Petir',symbol:'ϟ',color:'#ecc360',desc:'Daya kritis dan stun',skills:[{name:'Kilat Fajar',cost:24,power:38,effect:'stun',desc:'Listrik + peluang stun'},{name:'Guntur Langit',cost:40,power:65,effect:'stun',desc:'Guntur kuat + peluang stun',level:3}]},
  tanah:{name:'Tanah',symbol:'◆',color:'#c89b71',desc:'Pertahanan dan daya tahan',skills:[{name:'Benteng Batu',cost:20,power:27,effect:'guard',desc:'Serangan batu + pertahanan'},{name:'Gunung Terjaga',cost:36,power:52,effect:'guard',desc:'Pukulan tanah + pertahanan',level:3}]}
 };
+const elementGuide={
+ angin:{role:'Kecepatan',detail:'Pusaran angin memberi peluang menghindar 75% setelah jurus digunakan.'},
+ api:{role:'Kekuatan',detail:'Menimbulkan bara tambahan sebesar 8 damage hingga dua kali.'},
+ tanah:{role:'Pertahanan',detail:'Mengurangi damage balasan hingga 70% setelah jurus digunakan.'},
+ air:{role:'Pemulihan',detail:'Jurus air memulihkan hingga 24 HP sambil menyerang.'},
+ petir:{role:'Serangan kritis',detail:'Peluang kritis dasar 22%; jurus petir berpeluang 55% membuat lawan kehilangan giliran.'}
+};
 // Scrolls are one-time, fixed-price acquisitions using only earned game gold.
 const scrolls=[
  {id:'bara-lotus',name:'Teratai Bara',element:'api',level:1,price:70,cost:28,power:42,cooldown:2,effect:'burn',desc:'Ledakan kelopak api dan bara selama 2 giliran.'},
@@ -26,10 +33,23 @@ const pets=[
  {id:'owl',name:'Burung Rembulan',icon:'🦉',price:120,damage:0,hp:0,cp:14,desc:'+14 chakra · memulihkan 16 chakra tiap 3 giliran'},
  {id:'turtle',name:'Kura Giok',icon:'🐢',price:120,damage:0,hp:26,cp:0,desc:'+26 HP · memulihkan 18 HP tiap 3 giliran'}
 ];
-const gears=[
- {id:'charm',name:'Liontin Angin',icon:'✧',price:100,level:1,damage:3,hp:0,cp:0,desc:'+3 daya serangan'},
- {id:'vest',name:'Rompi Penjaga',icon:'▣',price:150,level:2,damage:0,hp:32,cp:0,desc:'+32 HP maksimum'},
- {id:'seal',name:'Segel Chakra',icon:'◉',price:170,level:3,damage:0,hp:0,cp:18,desc:'+18 chakra maksimum'}
+const gearSlots=[{id:'head',name:'Kepala',icon:'◈'},{id:'body',name:'Pakaian',icon:'▣'},{id:'back',name:'Punggung',icon:'❖'},{id:'weapon',name:'Senjata',icon:'✦'},{id:'accessory',name:'Aksesori',icon:'⬡'}];
+const shopGears=[
+ {id:'band',slot:'head',name:'Ikat Dahi Awan',price:0,level:1,damage:0,hp:6,cp:0,color:'#8ea8ba'},
+ {id:'hood',slot:'head',name:'Tudung Rembulan',price:105,level:2,damage:0,hp:14,cp:8,color:'#a899dc'},
+ {id:'crown',slot:'head',name:'Mahkota Fajar',price:235,level:5,damage:3,hp:26,cp:16,color:'#fac477'},
+ {id:'robe',slot:'body',name:'Jubah Murid',price:0,level:1,damage:0,hp:10,cp:0,color:'#648b9b'},
+ {id:'vest',slot:'body',name:'Rompi Penjaga',price:150,level:2,damage:0,hp:32,cp:0,color:'#6ccaad'},
+ {id:'armor',slot:'body',name:'Baju Zirah Aurora',price:290,level:6,damage:5,hp:65,cp:0,color:'#c8a9ed'},
+ {id:'scarf',slot:'back',name:'Selendang Embun',price:0,level:1,damage:0,hp:0,cp:5,color:'#83b7ce'},
+ {id:'seal',slot:'back',name:'Segel Chakra',price:170,level:3,damage:0,hp:0,cp:18,color:'#71b1ea'},
+ {id:'wings',slot:'back',name:'Sayap Giok Astral',price:280,level:5,damage:3,hp:12,cp:30,color:'#80e6c2'},
+ {id:'wand',slot:'weapon',name:'Tongkat Kabut',price:0,level:1,damage:2,hp:0,cp:0,color:'#9ac5d8'},
+ {id:'blade',slot:'weapon',name:'Bilah Cahaya Surya',price:125,level:2,damage:4,hp:0,cp:0,color:'#f0b875'},
+ {id:'scepter',slot:'weapon',name:'Tongkat Bintang Ungu',price:275,level:5,damage:8,hp:0,cp:12,color:'#bd91fa'},
+ {id:'bead',slot:'accessory',name:'Manik Sungai',price:0,level:1,damage:0,hp:0,cp:4,color:'#82d1c8'},
+ {id:'charm',slot:'accessory',name:'Liontin Angin',price:100,level:1,damage:3,hp:0,cp:0,color:'#9cddac'},
+ {id:'moonstone',slot:'accessory',name:'Kristal Bulan',price:210,level:4,damage:4,hp:10,cp:22,color:'#bba7ef'}
 ];
 const talents=[
  {id:'power',name:'Kekuatan Batin',icon:'✹',desc:'+2 daya serangan per poin'},
@@ -42,8 +62,22 @@ const talents=[
 const allies=[
  {id:'sena',name:'Sena',icon:'✦',price:40,desc:'Menyerang lawan setiap giliran'},
  {id:'toma',name:'Toma',icon:'✚',price:40,desc:'Memulihkan HP setiap giliran'},
- {id:'rui',name:'Rui',icon:'ϟ',price:60,desc:'Melumpuhkan lawan setiap 3 giliran'}
+ {id:'rui',name:'Rui',icon:'ϟ',price:60,desc:'Tiap 3 giliran melumpuhkan lawan, atau memukul bos'}
 ];
+// Senjata tempa memakai bahan bos. Tiap tingkat menambah damage sebesar `per`.
+const weapons=[
+ {id:'kunai',name:'Kunai Kabut',mat:'Taring Kabut',gold:60,level:1,damage:6,per:2,hp:0,cp:0,color:'#9fd8e8'},
+ {id:'palu',name:'Palu Inti Batu',mat:'Inti Batu',gold:90,level:1,damage:8,per:2,hp:24,cp:0,color:'#e0784f'},
+ {id:'kipas',name:'Kipas Badai',mat:'Bulu Badai',gold:120,level:1,damage:11,per:3,hp:0,cp:0,agi:4,color:'#b79cf0'},
+ {id:'tombak',name:'Tombak Senja',mat:'Permata Senja',gold:160,level:1,damage:14,per:3,hp:0,cp:16,color:'#f2a65a'}
+].map(w=>({...w,slot:'weapon',forge:true}));
+const gears=[...shopGears,...weapons];
+const equippedGear=(p,slot)=>gears.find(g=>g.slot===slot&&p.gear?.includes(g.id));
+const gearStat=(p,g,stat)=>stat==='damage'&&g.forge?weaponDamage(g,p.weapons?.[g.id]||1):g[stat]||0;
+const gearText=(p,g)=>[['damage','daya serangan'],['hp','HP'],['cp','chakra'],['agi','kelincahan']].map(([k,n])=>gearStat(p,g,k)?'+'+gearStat(p,g,k)+' '+n:'').filter(Boolean).join(' · ');
+const weaponMax=5,sealSize=4,sealTries=7;
+const weaponDamage=(w,lv)=>w.damage+Math.max(0,lv-1)*w.per;
+const forgeCost=(p,w)=>{const lv=p.weapons[w.id]||0;return lv>=weaponMax?null:{mats:lv+(lv?1:2),gold:w.gold*(lv+1)}};
 const allyLimit=2,examBonus=3;
 const taiCost=10,genCost=24,genLevel=2;
 const statusName={burn:'Terbakar',bleed:'Berdarah',bind:'Jurus terkunci',sleep:'Tertidur'};
@@ -55,8 +89,8 @@ const schools=[
 ];
 const valid=(items,id)=>items.find(x=>x.id===id);
 const talentPoints=p=>Math.max(0,p.level-1+(p.exam?examBonus:0)-talents.reduce((n,t)=>n+(p.talents?.[t.id]||0),0));
-function getBonus(p,stat){const gear=gears.filter(x=>p.gear?.includes(x.id)).reduce((n,x)=>n+x[stat],0),pet=p.activePet==='uyo'?(stat==='damage'?uyoDamage(p):0):valid(pets,p.activePet)?.[stat]||0,t=p.talents||{};return gear+pet+(stat==='damage'?(t.power||0)*2:stat==='hp'?(t.vital||0)*12:(t.focus||0)*8);}
-const agility=p=>10+p.level*2+(p.element==='angin'?3:0)+(p.talents?.swift||0)*2;
+function getBonus(p,stat){const gear=gears.filter(x=>p.gear?.includes(x.id)).reduce((n,x)=>n+gearStat(p,x,stat),0),pet=p.activePet==='uyo'?(stat==='damage'?uyoDamage(p):0):valid(pets,p.activePet)?.[stat]||0,t=p.talents||{};return gear+pet+(stat==='damage'?(t.power||0)*2:stat==='hp'?(t.vital||0)*12:(t.focus||0)*8);}
+const agility=p=>10+p.level*2+(p.element==='angin'?3:0)+(p.talents?.swift||0)*2+(equippedGear(p,'weapon')?.agi||0);
 const foeAgility=m=>m.level*2+({ninja:11,mask:12,spirit:8,golem:5}[m.type]||8);
 const critRate=p=>Math.min(.5,(p.element==='petir'?.22:.09)+(p.talents?.spark||0)*.015);
 const dodgeRate=p=>Math.min(.35,.04+(p.element==='angin'?.04:0)+(p.talents?.swift||0)*.01);
@@ -66,7 +100,18 @@ const elementOpen=(p,el)=>{const own=ownedElements(p);return own.has(el)||own.si
 function hireAlly(p,id){migrate(p);const a=valid(allies,id);if(!a||p.allies.includes(id)||p.allies.length>=allyLimit||p.gold<a.price)return false;p.gold-=a.price;p.allies.push(id);return true;}
 const today=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 function claimDaily(p,day=today(),rng=Math.random){if(p.daily===day)return null;p.daily=day;const z=dailyPrizes[Math.floor(rng()*dailyPrizes.length)];p.gold+=z.gold||0;p.potions+=z.potions||0;return {...z,gained:gainXP(p,z.xp||0)};}
-function buyGear(p,id){migrate(p);const g=valid(gears,id);if(!g||p.gear.includes(id)||p.gold<g.price||p.level<g.level)return false;p.gold-=g.price;p.gear.push(id);return true;}
+function forge(p,id){migrate(p);const w=valid(weapons,id),c=w&&forgeCost(p,w);if(!c||p.gold<c.gold||(p.mats[id]||0)<c.mats)return false;p.gold-=c.gold;p.mats[id]-=c.mats;p.weapons[id]=(p.weapons[id]||0)+1;p.ownedGear=[...new Set([...p.ownedGear,id])];if(!equippedGear(p,'weapon'))p.gear.push(id);return true;}
+const newSeal=(rng=Math.random)=>Array.from({length:sealSize},()=>Object.keys(elements)[Math.floor(rng()*5)]);
+// 'ok' tepat, 'near' ada tetapi salah posisi, 'no' tidak ada. Rune kembar hanya dihitung sebanyak aslinya.
+function checkSeal(code,guess){const left=code.filter((x,i)=>x!==guess[i]);return guess.map((x,i)=>{if(x===code[i])return 'ok';const k=left.indexOf(x);if(k<0)return 'no';left.splice(k,1);return 'near'})}
+function buyGear(p,id){migrate(p);const g=valid(shopGears,id);if(!g||p.ownedGear.includes(id)||p.gold<g.price||p.level<g.level)return false;p.gold-=g.price;p.ownedGear.push(id);if(!equippedGear(p,g.slot))p.gear.push(id);return true;}
+function setGear(p,id){migrate(p);const g=valid(gears,id);if(!g||!p.ownedGear.includes(id)||p.level<g.level)return false;if(p.gear.includes(id)){p.gear=p.gear.filter(x=>x!==id);}else{p.gear=p.gear.filter(x=>valid(gears,x)?.slot!==g.slot);p.gear.push(id);}return true;}
+const hairstyles=['Runcing Fajar','Poni Senja','Belah Tengah','Kuncir Tinggi','Bob Rembulan','Rambut Panjang','Sanggul Giok','Gelombang Awan','Undercut','Kuncir Samping'];
+const hairColors=[{name:'Hitam arang',hex:'#252631'},{name:'Cokelat gelap',hex:'#624434'},{name:'Cokelat tembaga',hex:'#a16b45'},{name:'Pirang emas',hex:'#e3bc64'},{name:'Perak',hex:'#c2c7dc'},{name:'Merah delima',hex:'#a13b43'},{name:'Ungu malam',hex:'#74528d'},{name:'Biru arktik',hex:'#447d9e'}];
+const skinColors=[{name:'Gading',hex:'#f8d7bc'},{name:'Persik',hex:'#edbd9b'},{name:'Pasir',hex:'#dfab86'},{name:'Karamel muda',hex:'#cb936c'},{name:'Karamel',hex:'#a97852'},{name:'Cokelat hangat',hex:'#946047'},{name:'Cokelat tua',hex:'#724b38'},{name:'Mahoni',hex:'#54362f'}];
+const appearanceDefault={gender:'pria',hairStyle:0,hairColor:0,skinColor:1};
+function normalizeAppearance(a){const idx=(v,len,f)=>Number.isInteger(v)&&v>=0&&v<len?v:f;return {gender:a?.gender==='wanita'?'wanita':'pria',hairStyle:idx(a?.hairStyle,hairstyles.length,0),hairColor:idx(a?.hairColor,hairColors.length,0),skinColor:idx(a?.skinColor,skinColors.length,1)}}
+function setAppearance(p,a,look=p.look){if(!p||!a)return false;p.appearance=normalizeAppearance(a);p.look=Number.isInteger(look)&&look>=0&&look<3?look:0;return true}
 function adoptPet(p,id){migrate(p);const pet=valid(pets,id);if(!pet||p.ownedPets.includes(id)||p.gold<pet.price)return false;p.gold-=pet.price;p.ownedPets.push(id);if(!p.activePet)p.activePet=id;return true;}
 function setPet(p,id){migrate(p);if(!p.ownedPets.includes(id))return false;p.activePet=p.activePet===id?null:id;return true;}
 function trainTalent(p,id){migrate(p);if(!valid(talents,id)||talentPoints(p)<1)return false;p.talents[id]++;return true;}
@@ -120,7 +165,13 @@ function migrate(p){
  const clean=a=>Array.isArray(a)?[...new Set(a.filter(x=>Object.hasOwn(scrollById,x)))]:[];
  p.learned=clean(p.learned);p.scrolls=clean(p.scrolls).filter(x=>!p.learned.includes(x));p.equipped=clean(p.equipped).filter(x=>p.learned.includes(x)).slice(0,equipLimit);
  const cleanItems=(a,list)=>Array.isArray(a)?[...new Set(a.filter(id=>valid(list,id)))]:[];
- p.gear=cleanItems(p.gear,gears);p.ownedPets=cleanItems(p.ownedPets,pets);if(!p.ownedPets.includes('uyo'))p.ownedPets.unshift('uyo');p.activePet=p.ownedPets.includes(p.activePet)?p.activePet:null;
+ p.ownedPets=cleanItems(p.ownedPets,pets);if(!p.ownedPets.includes('uyo'))p.ownedPets.unshift('uyo');p.activePet=p.ownedPets.includes(p.activePet)?p.activePet:null;
+ const keep=(o,f)=>Object.fromEntries(weapons.map(w=>[w.id,f(o?.[w.id])]).filter(x=>x[1]));p.mats=keep(p.mats,count);p.weapons=keep(p.weapons,n=>Math.min(weaponMax,count(n)));
+ // Simpanan lama: perlengkapan yang dibeli selalu aktif, dan senjata tempa disimpan di p.weapon.
+ const worn=cleanItems(p.weapon?[p.weapon,...(p.gear||[])]:p.gear,gears).filter(id=>!valid(weapons,id)||p.weapons[id]);delete p.weapon;
+ p.ownedGear=[...new Set([...shopGears.filter(g=>g.price===0).map(g=>g.id),...cleanItems(p.ownedGear,shopGears),...weapons.filter(w=>p.weapons[w.id]).map(w=>w.id),...worn])];
+ p.gear=gearSlots.map(x=>worn.find(id=>valid(gears,id).slot===x.id)).filter(Boolean);if(p.appearance)p.appearance=normalizeAppearance(p.appearance);
+ p.bossDay=p.bossDay&&typeof p.bossDay==='object'?p.bossDay:{};
  p.allies=cleanItems(p.allies,allies).slice(0,allyLimit);p.exam=p.exam===true;p.daily=typeof p.daily==='string'?p.daily:'';p.uyo=count(p.uyo);p.farm=cleanFarm(p.farm);p.slots=Array.isArray(p.slots)&&p.slots.length===3?p.slots:[...trainSlots];p.sound=p.sound!==false;
  const old=p.talents||{};p.talents=Object.fromEntries(talents.map(t=>[t.id,Math.max(0,Math.floor(Number(old[t.id])||0))]));p.school=valid(schools,p.school)?p.school:null;return p;
 }
@@ -149,16 +200,25 @@ const exam={kind:'hq',id:'exam',name:'Ujian Kenaikan Pangkat',rank:'S',level:5,e
  {enemy:'Roh Penguji',type:'spirit',hp:189,atk:29,skill:{name:'Bara Uji',effect:'burn'}},
  {enemy:'Batu Penguji',type:'golem',hp:232,atk:31,skill:{name:'Segel Uji',effect:'bind'}},
  {enemy:'Ketua Penguji',type:'mask',hp:348,atk:36,skill:{name:'Guncangan Akhir',effect:'stun'}}]};
-const allMissions=[...missions,...hunts,...duels,exam];
+// Pola serangan bos selalu berulang. null = serangan biasa, heavy = pukulan berat, heal = memulihkan diri.
+const bosses=[
+ {kind:'hunt',boss:true,id:'b1',weapon:'kunai',name:'Raja Kabut',rank:'B',level:3,enemy:'Raja Kabut',type:'spirit',hp:770,atk:27,xp:170,gold:120,desc:'Roh kabut yang mengunci jurus.',pattern:[null,{name:'Kabut Beku',effect:'bind'},null,{name:'Cakar Kabut',effect:'heavy'}]},
+ {kind:'hunt',boss:true,id:'b2',weapon:'palu',name:'Raksasa Batu Merah',rank:'A',level:5,enemy:'Raksasa Batu Merah',type:'golem',hp:1130,atk:33,xp:280,gold:190,desc:'Lambat, tetapi bisa menambal tubuhnya.',pattern:[null,{name:'Retakan Tajam',effect:'bleed'},{name:'Hantaman Gunung',effect:'heavy'},null,{name:'Lapisan Batu',effect:'heal'}]},
+ {kind:'hunt',boss:true,id:'b3',weapon:'kipas',name:'Topeng Badai',rank:'A',level:7,enemy:'Topeng Badai',type:'mask',hp:1340,atk:38,xp:390,gold:260,desc:'Cepat dan suka melumpuhkan.',pattern:[null,{name:'Sengatan Badai',effect:'stun'},null,{name:'Bilah Angin',effect:'bleed'},{name:'Mata Badai',effect:'heavy'}]},
+ {kind:'hunt',boss:true,id:'b4',weapon:'tombak',name:'Ronin Senja',rank:'S',level:9,enemy:'Ronin Senja',type:'ninja',hp:1700,atk:43,xp:520,gold:340,desc:'Pendekar terkuat di perbatasan Kazehara.',pattern:[null,{name:'Api Malam',effect:'burn'},{name:'Kunci Bayangan',effect:'bind'},{name:'Tebasan Senja',effect:'heavy'},null,{name:'Napas Senja',effect:'heal'}]}
+];
+const bossDone=(p,m,day=today())=>!!m.boss&&p.bossDay?.[m.id]===day;
+function bossLoot(p,m,rng){if(!m.boss)return null;const n=2+(rng()<.35?1:0);p.mats[m.weapon]=(p.mats[m.weapon]||0)+n;p.bossDay[m.id]=today();return '+'+n+' '+valid(weapons,m.weapon).mat}
+const allMissions=[...missions,...hunts,...duels,exam,...bosses];
 const foeCount=m=>1+(m.next?.length||0);
 const threshold=l=>100+(l-1)*45;
 const maxHP=p=>120+(p.level-1)*24+(p.element==='tanah'?18:0)+getBonus(p,'hp');
 const maxCP=p=>80+(p.level-1)*10+(p.element==='air'?10:0)+getBonus(p,'cp');
 const rank=p=>p.exam&&p.level>=10?'Master':p.exam?'Penjaga':p.level>=3?'Petarung':'Murid';
-function create(name,element,look){if(!name.trim()||!elements[element])throw Error('Data karakter tidak valid');return migrate({name:name.trim().slice(0,20),element,look:look%3,level:1,xp:0,gold:100,wins:0,losses:0,completed:{},potions:3,boost:0,scrolls:[],learned:[],equipped:[],activePet:'uyo',ownedPets:['uyo']})}
+function create(name,element,look,appearance){if(typeof name!=='string'||!name.trim()||!Object.hasOwn(elements,element))throw Error('Data karakter tidak valid');return migrate({name:name.trim().slice(0,20),element,look:look%3,...(appearance?{appearance}:{}),level:1,xp:0,gold:100,wins:0,losses:0,completed:{},potions:3,boost:0,scrolls:[],learned:[],equipped:[],activePet:'uyo',ownedPets:['uyo']})}
 function begin(p,m){
  if(p.level<m.level)throw Error('Level belum cukup');
- migrate(p);const team=m.kind==='arena'?[]:p.allies;if(team.length)p.allies=[];
+ migrate(p);if(bossDone(p,m))throw Error('Bos ini sudah dikalahkan hari ini');const team=m.kind==='arena'?[]:p.allies;if(team.length)p.allies=[];
  const b={mission:{...m},stage:0,allies:team,hp:maxHP(p),cp:maxCP(p),enemyHP:m.hp,turn:1,cool:0,scrollCooldowns:{},burn:0,foe:{},self:{},foeTurns:0,done:false,logs:[m.enemy+' muncul! Pertarungan dimulai.'],last:'',result:null};
  opening(p,b);return b;
 }
@@ -176,7 +236,8 @@ const canPotion=(p,b)=>p.potions>0&&(b.hp<maxHP(p)||hasStatus(b));
 const taiHP=p=>Math.round(maxHP(p)*.08);
 const canTai=(p,b)=>!b.done&&b.cp>=taiCost&&b.hp>taiHP(p)&&!scrollCooldown(b,'tai');
 const canGen=(p,b)=>!b.done&&p.level>=genLevel&&b.cp>=genCost&&!b.self?.bind&&!scrollCooldown(b,'gen');
-const foeReady=b=>!!b.mission.skill&&((b.foeTurns||0)+1)%3===0;
+const foeMove=b=>{const m=b.mission,n=b.foeTurns||0;return m.pattern?m.pattern[n%m.pattern.length]:m.skill&&(n+1)%3===0?m.skill:null};
+const foeReady=b=>!!foeMove(b);
 function act(p,b,key,rng=Math.random){
  if(b.done)return false;
  b.foe??={};b.self??={};b.allies??=[];b.foeTurns??=0;b.scrollCooldowns??={};
@@ -191,7 +252,7 @@ function act(p,b,key,rng=Math.random){
  else if(key==='potion'){if(!canPotion(p,b))return false;p.potions--;heal(50);for(const k in self)self[k]=0;log('Ramuan memulihkan hingga 50 HP dan menghapus status buruk.');label='Ramuan'}
  else if(key==='guard'){guard=.65;b.cp=Math.min(topCP,b.cp+9);log('Kamu bertahan dan memulihkan chakra.');label='Bertahan'}
  else if(key==='tai'){if(!canTai(p,b))return false;b.cp-=taiCost;b.hp-=taiHP(p);b.scrollCooldowns.tai=3;damage=power(30+(p.level-1)*6);foe.bleed=3;label='Pukulan Beruntun'}
- else if(key==='gen'){if(!canGen(p,b))return false;b.cp-=genCost;b.scrollCooldowns.gen=6;foe.sleep=2;log(m.enemy+' terjebak ilusi dan tertidur.');label='Kabut Mimpi'}
+ else if(key==='gen'){if(!canGen(p,b))return false;b.cp-=genCost;b.scrollCooldowns.gen=6;foe.sleep=m.boss?1:2;log(m.enemy+' terjebak ilusi dan tertidur.');label='Kabut Mimpi'}
  else if(key==='skill0'||key==='skill1'||key.startsWith('scroll:')){
   const isScroll=key.startsWith('scroll:'),id=isScroll?key.slice(7):null;
   if(isScroll&&!canCastScroll(p,b,id))return false;
@@ -214,6 +275,7 @@ function act(p,b,key,rng=Math.random){
  for(const id of b.allies){
   if(id==='sena')strike('Sena',8+p.level*3);
   else if(id==='toma'){const n=heal(8+p.level*2);if(n)log('Toma memulihkan '+n+' HP.')}
+  else if(id==='rui'&&m.boss){if(b.turn%3===0)strike('Rui',14+p.level*3)}
   else if(id==='rui'&&b.turn%3===0&&b.enemyHP>0&&!foe.sleep){stun=true;log('Rui melumpuhkan lawan.')}
  }
  if(b.turn%3===0){
@@ -230,31 +292,35 @@ function act(p,b,key,rng=Math.random){
  if(b.enemyHP<=0){
   turn.cleared=true;log(m.enemy+' tumbang!');
   if(nextFoe(p,b)){cool();return true}
-  b.done=true;b.result='win';b.gained=reward(p,m);log('Misi selesai! +'+m.xp+' EXP, +'+m.gold+' gold.');return true;
+  b.done=true;b.result='win';b.gained=reward(p,m);b.loot=bossLoot(p,m,rng);if(b.loot)log(b.loot+'.');log('Misi selesai! +'+m.xp+' EXP, +'+m.gold+' gold.');return true;
  }
  if(self.bind)self.bind--;
  for(const k of ['burn','bleed'])if(self[k]){const n=Math.min(b.hp,5+m.level*2);b.hp-=n;self[k]--;log(statusName[k]+': -'+n+' HP.')}
+ if(stun&&m.boss){stun=false;log(m.enemy+' kebal terhadap lumpuh.')}
  if(b.hp>0){
+  const move=foeMove(b);
   if(stun){turn.reply='stun';log(m.enemy+' kehilangan giliran.')}
   else if(foe.sleep){foe.sleep--;turn.reply='stun';log(m.enemy+' masih tertidur.')}
+  else if(move?.effect==='heal'){b.foeTurns++;const n=Math.min(m.hp-b.enemyHP,Math.round(m.hp*.08));b.enemyHP+=n;log(m.enemy+' memakai '+move.name+': +'+n+' HP.')}
   else{
-   const special=foeReady(b);b.foeTurns++;
+   const special=!!move,heavy=move?.effect==='heavy';b.foeTurns++;
    if(evade||rng()<dodgeRate(p)){turn.reply='evade';log('Kamu menghindari serangan!')}
    else{
     const hit=mult=>{const n=Math.min(b.hp,Math.max(1,Math.round((m.atk+Math.floor(rng()*7))*mult*(1-guard))));b.hp-=n;turn.counter+=n;return n};
-    turn.reply='hit';log((special?m.enemy+' memakai '+m.skill.name:m.enemy+' menyerang')+': -'+hit(special?1.25:1)+' HP.');
-    if(special&&b.hp>0){
-     if(key==='guard')log('Pertahananmu menahan efek '+m.skill.name+'.');
-     else if(m.skill.effect==='stun')log('Kamu lumpuh! '+m.enemy+' menyerang lagi: -'+hit(.8)+' HP.');
-     else{self[m.skill.effect]=2;log('Kamu terkena: '+statusName[m.skill.effect]+'.')}
+    turn.reply='hit';log((special?m.enemy+' memakai '+move.name:m.enemy+' menyerang')+': -'+hit(heavy?1.8:special?1.25:1)+' HP.');
+    if(heavy&&key!=='guard'&&b.allies.length)log(valid(allies,b.allies.pop()).name+' ikut terkena dan mundur dari pertarungan.');
+    if(special&&!heavy&&b.hp>0){
+     if(key==='guard')log('Pertahananmu menahan efek '+move.name+'.');
+     else if(move.effect==='stun')log('Kamu lumpuh! '+m.enemy+' menyerang lagi: -'+hit(.8)+' HP.');
+     else{self[move.effect]=2;log('Kamu terkena: '+statusName[move.effect]+'.')}
     }
    }
-   if(b.hp>0&&foeReady(b))log(m.enemy+' menyiapkan '+m.skill.name+'. Bertahan untuk menahan efeknya!');
   }
+  if(b.hp>0&&turn.reply!=='stun'&&foeReady(b))log(m.enemy+' menyiapkan '+foeMove(b).name+'.'+(foeMove(b).effect==='heal'?'':' Bertahanlah!'));
  }
  if(b.hp<=0){b.done=true;b.result='lose';p.losses++;log('Kamu kembali ke desa untuk pulih.')}
  cool();return true;
 }
 function buy(p,item){if(item==='potion'&&p.gold>=30){p.gold-=30;p.potions++;return true}if(item==='training'&&p.gold>=100&&p.boost<15){p.gold-=100;p.boost+=3;return true}return false}
-const api={allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,elementLimit,ownedElements,elementOpen,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,elements,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
+const api={weapons,weaponMax,weaponDamage,forgeCost,forge,setGear,equippedGear,gearSlots,gearText,shopGears,elementGuide,hairstyles,hairColors,skinColors,appearanceDefault,normalizeAppearance,setAppearance,newSeal,checkSeal,sealSize,sealTries,bosses,bossDone,foeMove,allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,elementLimit,ownedElements,elementOpen,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,elements,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
 })(typeof window!=='undefined'?window:globalThis);
