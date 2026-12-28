@@ -241,3 +241,9 @@ body:has(#arena:not([hidden])) #toast{display:none!important}
 @media(max-width:700px){.element-select-header{padding:15px}.element-altar{padding:15px 12px}.element-card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.element-card{padding:8px 5px 11px}.element-card-art{max-width:85px}.element-card strong{font-size:17px}.element-card>span{font-size:12px}.element-detail-content{grid-template-columns:1fr 1fr;gap:8px}.selected-element-title{grid-column:1/-1}.element-selection-actions{flex-direction:column;align-items:stretch;padding:14px}.element-selection-actions button{width:100%}.element-detail{padding:10px}.element-select-header p{font-size:13px}.element-character{margin-bottom:5px}}
 @media(max-width:370px){.element-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .forge-icon{width:110px;margin:0 auto 8px}.guide-card{display:flex;gap:12px;align-items:center}.guide-card canvas{width:64px;height:64px;flex:none;border-radius:10px}
+/* Akhir pertarungan: keadaan akhirnya gaya biasa, jadi tetap benar saat animasi dimatikan. */
+.battle .fighter.tumbang{transform-origin:50% 92%;rotate:78deg;translate:0 -6%;scale:.86;opacity:.72;filter:grayscale(.55) drop-shadow(0 5px 6px #0a121880);animation:tumbang .9s ease-in both}
+.battle .fighter.enemy.tumbang{rotate:-78deg}
+.battle .fighter.menang{transform-origin:50% 95%;animation:menang .55s ease-out 2 both}
+@keyframes tumbang{0%{rotate:0deg;translate:0 0;scale:1;opacity:1;filter:none}35%{rotate:0deg;translate:0 3%;scale:1.03 .93;opacity:1}85%{translate:0 -6%;opacity:.9}}
+@keyframes menang{0%,100%{translate:0 0;scale:1}20%{scale:1.04 .94}55%{translate:0 -20px;scale:.97 1.04}}
