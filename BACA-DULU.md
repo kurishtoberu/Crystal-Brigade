@@ -10,6 +10,7 @@ Gabungan Shinobi Legacy v0.5 dan Fight Spirit Brigade. Klik dua kali `index.html
 - `mini.js`: 9 minigame dan mode berdua.
 - `farm-art.js`: pemanggil gambar di `img/` (tanaman, pendamping, ikon latihan).
 - `gear-art.js`, `appearance-art.js`, `element-art.js`: topi, sayap dan aksesori; penyusun karakter dari lapisan; lambang elemen.
+- `img/peta-kota.jpg`: peta kota, dari `art/peta-kota-asli.jpeg`. Letak tombolnya di `places`, letak asap, lampu, dan kristal di `mapLife` (keduanya di `app.js`).
 - `art/`: gambar sumber dan `hapus-latar.py` untuk memotongnya. `buat-karakter.py` memotong badan, baju, rambut, dan senjata menjadi lapisan di `img/karakter/`; jalankan ulang bila gambarnya diganti.
 - `battle-fx.js`, `sprite-art.js`: animasi pertarungan dan gambar karakter.
 - `test.js`: tes aturan. Jalankan `node test.js`.
