@@ -71,4 +71,23 @@ assert.equal(G.buyGear(h,'palu'),false);assert(G.setGear(h,'robe'));assert.equal
 const v6=G.migrate({name:'V6',element:'api',look:0,level:5,xp:0,gold:1,potions:0,boost:0,completed:{},gear:['charm','vest','seal'],weapons:{palu:2},weapon:'palu'});
 assert.deepEqual([...v6.gear].sort(),['charm','palu','seal','vest']);assert(!('weapon'in v6));assert.equal(v6.ownedGear.includes('vest'),true);assert.deepEqual(G.migrate(JSON.parse(JSON.stringify(v6))).gear,v6.gear);
 assert.equal(v6.appearance,undefined);assert(G.setAppearance(v6,{gender:'x',hairStyle:99,hairColor:3,skinColor:-1},9));assert.deepEqual(v6.appearance,{gender:'pria',hairStyle:0,hairColor:3,skinColor:1});assert.equal(v6.look,0);
+// ---------- bangsa dan tipe tempur ----------
+const nation=(race,type,lv=1)=>{const h=G.create('Uji','api',0,undefined,race,type);h.level=lv;h.gold=999;h.activePet=null;return h};
+assert.deepEqual(G.typesFor('mekara'),['petarung','penembak']);assert.deepEqual(G.typesFor('elyra'),['petarung','penembak','pemusat']);assert.deepEqual(G.typesFor('x'),[]);
+assert.equal(G.maxHP(nation('mekara','penembak')),150);assert.equal(G.maxHP(nation('durgan','petarung',2)),156);
+assert.equal(G.maxCP(nation('elyra','pemusat')),110);assert.equal(G.getBonus(nation('durgan','penembak'),'damage'),3);
+{const a=nation('elyra','petarung'),c=nation('elyra','penembak');assert.equal(G.agility(c)-G.agility(a),3);assert(Math.abs(G.critRate(c)-G.critRate(a)-.06)<1e-9)}
+// Pukulan Beruntun +25% untuk Petarung, jurus elemen dan gulungan +15% untuk Pemusat
+const deal=(h,key)=>{const b=G.begin(h,M('m2'));assert(G.act(h,b,key,mid));return b.lastTurn.damage};
+assert.equal(deal(nation('elyra','penembak'),'tai'),33);assert.equal(deal(nation('elyra','petarung'),'tai'),41);
+assert.equal(deal(nation('elyra','penembak'),'skill0'),38);assert.equal(deal(nation('elyra','pemusat'),'skill0'),44);
+{const k=nation('elyra','pemusat');k.learned=['bara-lotus'];k.equipped=['bara-lotus'];assert.equal(deal(k,'scroll:bara-lotus'),52)}
+// ganti tipe: bayar sekali, bangsa terkunci
+h=nation('mekara','petarung');assert.equal(G.changeType(h,'pemusat'),false);assert(G.changeType(h,'penembak'));assert.equal(h.gold,849);assert.equal(G.changeType(h,'penembak'),false);assert.equal(h.gold,849);
+h.gold=149;assert.equal(G.changeType(h,'petarung'),false);assert.equal(G.setNation(h,'elyra','petarung'),false);
+assert.throws(()=>G.create('Uji','api',0,undefined,'mekara','pemusat'));
+// simpanan lama dan simpanan rusak: progres aman, bangsa dipilih ulang
+const kuno=G.migrate({name:'Kuno',element:'api',look:0,level:4,xp:9,gold:77,potions:1,boost:0,completed:{m1:2},race:'mekara',type:'pemusat'});
+assert.deepEqual([kuno.race,kuno.type,kuno.level,kuno.gold,kuno.completed.m1],[null,null,4,77,2]);
+assert.equal(G.changeType(kuno,'petarung'),false);assert(G.setNation(kuno,'durgan','pemusat'));assert.equal(kuno.gold,77);assert.equal(G.migrate(kuno).type,'pemusat');
 console.log('Semua tes lolos');
