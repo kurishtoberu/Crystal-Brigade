@@ -24,7 +24,7 @@
   const d=canvas.dataset,q=(d.appearance||'').split(','),a=Game.normalizeAppearance({gender:q[0],hairStyle:+q[1],hairColor:+q[2],skinColor:+q[3]});
   const worn=Game.gears.filter(g=>(d.equip||'').split(',').includes(g.id)),weapon=worn.find(g=>g.slot==='weapon'),body=worn.find(g=>g.slot==='body');
   const outfit=body?outfits[body.id]:looks[d.look]||looks[0],gender=Game.raceGender(d.race,a.gender),skin='kulit-'+(d.race==='durgan'?'durgan':gender),hair='rambut-'+String(a.hairStyle+1).padStart(2,'0');
-  const race=Game.races.find(x=>x.id===d.race),tone=race?.tone||Game.skinColors[a.skinColor].hex,hairHex=Game.hairColors[a.hairColor].hex,wear='baju-'+(gender==='wanita'?'wanita-':'')+outfit,clothes=[[wear],...(outfit==='jubah'?[[wear+'-warna',tone]]:[])];
+  const race=Game.races.find(x=>x.id===d.race),tone=race?.tone||Game.skinColors[a.skinColor].hex,hairHex=Game.hairColors[a.hairColor].hex,wear='baju-'+(d.race==='durgan'?'durgan-':gender==='wanita'?'wanita-':'')+outfit,clothes=[[wear],...(outfit==='jubah'&&d.race!=='durgan'?[[wear+'-warna',tone]]:[])];
   const layers=race?.bare?[[race.id],...(body?clothes:[])]:[[skin],[skin+'-warna',tone],...clothes,...(d.race==='durgan'?[['janggut'],['janggut-warna',hairHex]]:[]),[hair,hairHex],...(d.race==='durgan'?[]:[['telinga-'+gender],['telinga-'+gender+'-warna',tone]])];
   const held=weapon&&image('senjata-'+weapon.id),all=[...layers.map(([n])=>image(n)),...(held?[held]:[])];
   if(!all.every(ready))return; // redraw() memanggil lagi setelah semua gambar siap
@@ -40,7 +40,7 @@
   if(race?.height<1)shorten(canvas,c,race.height,Math.round((NECK-VIEW.y)*scale));
  }
  // Ikon toko untuk baju dan senjata, digambar pada kotak 100x100.
- function icon(c,g){const im=image(g.slot==='body'?'baju-'+outfits[g.id]:'senjata-'+g.id);if(!ready(im))return;
+ function icon(c,g){const im=image(g.slot==='body'?'baju-'+(c.canvas.dataset.race==='durgan'?'durgan-':'')+outfits[g.id]:'senjata-'+g.id);if(!ready(im))return;
   if(g.slot==='body'){c.drawImage(im,335,225,390,390,4,4,92,92);return}
   const k=94/Math.max(im.naturalWidth,im.naturalHeight)*(im.naturalHeight>im.naturalWidth*2?1.2:.95);c.save();c.translate(50,50);c.rotate(.65);c.drawImage(im,-im.naturalWidth*k/2,-im.naturalHeight*k/2,im.naturalWidth*k,im.naturalHeight*k);c.restore()}
  root.AppearanceArt={paint,icon};

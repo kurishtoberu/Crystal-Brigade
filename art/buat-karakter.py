@@ -7,7 +7,7 @@ Jalankan dari folder utama: python art/buat-karakter.py
   senjata-<id>.png   senjata tegak, dipotong rapat
   telinga-<gender>   telinga runcing Elyra (+ -warna), digambar di atas rambut
   mekara.png         badan robot utuh
-  kulit-durgan, janggut (+ -warna)  kepala, lengan, dan janggut dwarf
+  kulit-durgan, janggut (+ -warna), baju-durgan-<nama>  badan, janggut, dan baju dwarf
   baju-wanita-<nama> baju untuk badan wanita, dari art/wanita-baju-*-asli.jpeg
 Semua gambar sumber harus sepose dengan badan-dasar-asli.jpeg."""
 import glob
@@ -115,7 +115,7 @@ def cut_outfit(name, o, base, area):
     out[..., 3] *= 1 - soft(hole)
     out[:225][head[:225] & (smooth[:225] < 60)] = 0  # di bawah 225 sudah masuk leher dan syal
     save("baju-" + name, out)
-    if name.endswith("jubah"):
+    if name in ("jubah", "wanita-jubah"):  # hanya baju bersandal
         feet = is_skin(o) & (sat(o) > 48)
         feet[:885] = False
         light = np.clip(o[..., :3] @ [.299, .587, .114] / 212 * 255, 0, 255)
@@ -157,23 +157,27 @@ for f in sorted(glob.glob("art/wanita-baju-*-asli.jpeg")):
     cut_outfit("wanita-" + re.search(r"baju-(\w+)-", f)[1], key(f, S), slim, slim_area)
 
 save("mekara", key("art/mekara-pria-asli.jpeg", S))
-dwarf = key("art/durgan-pria-asli.jpeg", S)
-cut_skin("durgan", dwarf, skin_area(dwarf))
-# Janggut digambar di atas baju: bagian netral yang berbeda dari badan dasar, beserta cincinnya.
-changed = np.abs(dwarf[..., :3] - base[..., :3]).max(2) + np.abs(dwarf[..., 3] - base[..., 3]) > 26
+dwarf = key("art/durgan-kekar-asli.jpeg", S)
+dwarf_area = skin_area(dwarf)
+cut_skin("durgan", dwarf, dwarf_area)
+for f in sorted(glob.glob("art/durgan-baju-*-asli.jpeg")):
+    cut_outfit("durgan-" + re.search(r"baju-(\w+)-", f)[1], key(f, S), dwarf, dwarf_area)
+# Janggut digambar di atas baju: bagian yang berbeda dari badan tanpa janggut, beserta cincinnya.
+bearded = key("art/durgan-kekar-janggut-asli.jpeg", S)
+changed = np.abs(bearded[..., :3] - dwarf[..., :3]).max(2) + np.abs(bearded[..., 3] - dwarf[..., 3]) > 26
 zone = np.zeros((S, S), bool)
-zone[185:352, 484:585] = True
-hairy = close(zone & changed & (sat(dwarf) < 36) & (dwarf[..., 3] > 30), 7)
-rings = zone & changed & (sat(dwarf) > 60)
+zone[185:470, 470:600] = True
+hairy = close(zone & changed, 7)
+rings = zone & changed & (sat(bearded) > 60)
 rings[:290] = False
 beard = max(pieces(close(hairy | rings, 5)), key=lambda p: len(p[0]))
 mask = np.zeros((S, S), bool)
 mask[tuple(beard)] = True
-layer = dwarf.copy()
+layer = bearded.copy()
 layer[..., 3] *= soft(mask, 0, .7)
 save("janggut", layer)
-gray = np.clip(dwarf[..., :3].mean(2) / 215 * 255, 0, 255)
-save("janggut-warna", np.dstack([gray] * 3 + [soft(mask & ~rings, 0, .7) * dwarf[..., 3]]))
+gray = np.clip(bearded[..., :3].mean(2) / 215 * 255, 0, 255)
+save("janggut-warna", np.dstack([gray] * 3 + [soft(mask & ~rings, 0, .7) * bearded[..., 3]]))
 
 # Rambut: piksel netral di tempat yang tadinya kulit, atau piksel baru di luar badan.
 for f in sorted(glob.glob("art/rambut-*-asli.jpeg")):

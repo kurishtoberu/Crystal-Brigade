@@ -121,7 +121,7 @@ function hq(){
 function pets(){
  locationScreen('Pusat Pendamping','Pilih satu pendamping aktif yang memberikan bonus statistik saat bertarung. Harga menggunakan gold game.', '<div class="collection-grid">'+G.pets.map(x=>{const owned=p.ownedPets.includes(x.id),active=p.activePet===x.id;return '<article class="skillCard collectible"><div class="collectible-icon">'+x.icon+'</div><h3>'+x.name+'</h3><p>'+(x.id==='uyo'?'Tingkat '+G.uyoLevel(p)+' · +'+G.uyoDamage(p)+' daya serangan. Naikkan di Tempat Latihan.':x.desc)+'</p><button class="'+(active?'':'primary')+'" '+(owned?'data-setpet':'data-adoptpet')+'="'+x.id+'" '+(!owned&&p.gold<x.price?'disabled':'')+'>'+(active?'Lepas pendamping':owned?'Aktifkan':'Adopsi · '+x.price+' gold')+'</button>'+(active?'<span class="active-mark">✓ Aktif</span>':'')+'</article>'}).join('')+'</div>');
 }
-const gearIcon=g=>'<div class="gear-thumb" style="--item-color:'+g.color+'"><canvas data-gearicon="'+g.id+'" width="200" height="200" aria-hidden="true"></canvas></div>';
+const gearIcon=g=>'<div class="gear-thumb" style="--item-color:'+g.color+'"><canvas data-gearicon="'+g.id+'" data-race="'+(p?.race||'')+'" width="200" height="200" aria-hidden="true"></canvas></div>';
 const gearRarity=g=>g.forge?'Tempaan':g.level>=5?'Langka':g.price?'Terampil':'Dasar';
 function wardrobe(){
  const categories=[...G.gearSlots,{id:'pet',name:'Pendamping',icon:'♧'}],pet=G.pets.find(x=>x.id===p.activePet);

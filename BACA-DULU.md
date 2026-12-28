@@ -27,7 +27,7 @@ Gabungan Shinobi Legacy v0.5 dan Fight Spirit Brigade. Klik dua kali `index.html
 - `hairstyles`, `hairColors`, `skinColors`: pilihan penampilan. `elementGuide`: teks panduan elemen.
 - `nationIcons`, `pusakaIcons` di `app.js`: ikon layar pilih bangsa. Warna tiap bangsa di `.race-<id>` pada `style.css`.
 - `races`, `types`, `typesFor`, `typePrice`: bangsa, tipe tempur, tipe yang boleh dipakai tiap bangsa, dan harga ganti tipe. `tone` mengganti warna kulit, `height` tinggi badan, `genders` wujud yang tersedia, `bare` badan utuh tanpa rambut.
-- Baju baru butuh dua gambar sumber: `art/baju-<nama>-asli.jpeg` dan `art/wanita-baju-<nama>-asli.jpeg`.
+- Baju baru butuh tiga gambar sumber: `art/baju-<nama>-asli.jpeg`, `art/wanita-baju-<nama>-asli.jpeg`, dan `art/durgan-baju-<nama>-asli.jpeg`.
 - Jurus pusaka: angka damage dan lamanya ada di fungsi `act`, cari `pusaka`. `duelists`: nama lawan arena tiap bangsa.
 - `sealSize`, `sealTries`: panjang segel dan jumlah percobaan di Tebak Segel.
 
