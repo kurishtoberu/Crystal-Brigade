@@ -133,7 +133,7 @@ Pemain lama:  Bangsa dan Tipe (sekali) -> lanjut ke tempat terakhir
 
 ### 4.5 Tampilan sementara tanpa gambar baru
 
-- **Durgan:** seluruh karakter, termasuk baju, topi, dan senjata, dipendekkan menjadi sekitar 78% tinggi dengan lebar tetap. Kaki tetap menapak di tanah.
+- **Durgan:** tinggi 66%. Kepala tetap ukuran penuh, sedangkan badan dan kaki dipendekkan bersama baju dan senjata. Kaki tetap menapak di tanah.
 - **Mekara:** badan robot utuh, tanpa rambut dan tanpa baju bawaan. Baju yang dibeli tetap terpasang di atasnya.
 - **Wujud (keputusan pemilik 2026-12-28):** hanya Elyra yang bisa pria atau wanita. Mekara dan Durgan satu wujud.
 - **Badan wanita Elyra** dipakai per baju. Baju yang belum punya versi wanita memakai gambar lama.

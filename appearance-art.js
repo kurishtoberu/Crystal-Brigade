@@ -1,7 +1,7 @@
 /* Karakter disusun dari lapisan bergaya sama di img/karakter/ (dibuat oleh art/buat-karakter.py).
    Semua lapisan memakai kanvas 1024x1024 yang sama, jadi tidak perlu digeser. */
 (function(root){
- const SIZE=1024,FIST=[781,257],VIEW={x:83,y:10,w:858,h:990};
+ const SIZE=1024,FIST=[781,257],NECK=300,VIEW={x:83,y:10,w:858,h:990};
  const looks=['safir','giok','amethyst'],outfits={robe:'jubah',vest:'rompi',armor:'zirah',rimba:'rimba',bara:'bara',salju:'salju'};
  // Baju yang sudah punya versi badan wanita (img/karakter/baju-wanita-<nama>.png). Yang lain memakai versi lama.
  const slimOutfits=['safir'];
@@ -16,6 +16,12 @@
   cn=document.createElement('canvas');cn.width=cn.height=SIZE;const c=cn.getContext('2d');
   c.fillStyle=hex;c.fillRect(0,0,SIZE,SIZE);c.globalCompositeOperation='multiply';c.drawImage(im,0,0);c.globalCompositeOperation='destination-in';c.drawImage(im,0,0);
   if(tints.size>=10)tints.delete(tints.keys().next().value);tints.set(key,cn);return cn}
+ // Bangsa pendek: kepala tetap utuh, badan dan kaki dimampatkan ke arah tanah. Perlengkapan ikut karena sudah tergambar.
+ function shorten(canvas,c,height,neck){
+  const W=canvas.width,H=canvas.height,foot=H*.965,k=(foot*height-neck)/(foot-neck),top=Math.round(foot*(1-height)),cut=top+neck,copy=document.createElement('canvas');
+  copy.width=W;copy.height=H;copy.getContext('2d').drawImage(canvas,0,0);c.clearRect(0,0,W,H);
+  c.drawImage(copy,0,0,W,neck,0,top,W,neck);c.drawImage(copy,0,neck,W,H-neck,0,cut,W,(H-neck)*k);
+ }
  function paint(canvas){
   const d=canvas.dataset,q=(d.appearance||'').split(','),a=Game.normalizeAppearance({gender:q[0],hairStyle:+q[1],hairColor:+q[2],skinColor:+q[3]});
   const worn=Game.gears.filter(g=>(d.equip||'').split(',').includes(g.id)),weapon=worn.find(g=>g.slot==='weapon'),body=worn.find(g=>g.slot==='body');
@@ -26,15 +32,14 @@
   if(!all.every(ready))return; // redraw() memanggil lagi setelah semua gambar siap
   const c=canvas.getContext('2d'),W=canvas.width,H=canvas.height,scale=Math.min(W/VIEW.w,H/VIEW.h);
   c.clearRect(0,0,W,H);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-  // Bangsa pendek: seluruh gambar dimampatkan ke arah tanah, jadi perlengkapan ikut.
-  c.save();c.translate(0,H*.965*(1-(race?.height||1)));c.scale(1,race?.height||1);
   c.save();c.translate(W/2,H*.965);c.scale(1,.2);const shadow=c.createRadialGradient(0,0,0,0,0,W*.38);shadow.addColorStop(0,'#0b172176');shadow.addColorStop(1,'#0b172100');c.fillStyle=shadow;c.beginPath();c.arc(0,0,W*.38,0,Math.PI*2);c.fill();c.restore();
   root.GearArt.layer(canvas,'back');
   c.save();c.scale(scale,scale);c.translate(-VIEW.x,-VIEW.y);
   // Senjata di belakang kepalan, jadi jari terlihat menggenggam gagangnya.
   if(held){c.save();c.translate(...FIST);c.rotate(.14);c.drawImage(held,-held.naturalWidth/2,-held.naturalHeight*(1-grip[weapon.id]));c.restore()}
   for(const [name,hex] of layers)c.drawImage(hex?tint(name,hex):image(name),0,0,SIZE,SIZE);
-  c.restore();root.GearArt.layer(canvas,'front');c.restore();
+  c.restore();root.GearArt.layer(canvas,'front');
+  if(race?.height<1)shorten(canvas,c,race.height,Math.round((NECK-VIEW.y)*scale));
  }
  // Ikon toko untuk baju dan senjata, digambar pada kotak 100x100.
  function icon(c,g){const im=image(g.slot==='body'?'baju-'+outfits[g.id]:'senjata-'+g.id);if(!ready(im))return;

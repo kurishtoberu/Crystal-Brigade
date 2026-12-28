@@ -94,7 +94,7 @@ const schools=[
 // `genders` wujud yang tersedia, `bare` berarti badan utuh tanpa rambut dan baju bawaan.
 const races=[
  {id:'mekara',name:'Mekara',desc:'Manusia mesin yang percaya pada baja. Tidak mengenal sihir.',hp:30,damage:0,cp:0,tone:'#8fa3b3',height:1,genders:['pria'],bare:true,skill:{name:'Meriam Baja',desc:'Menembak otomatis 3 giliran.'}},
- {id:'durgan',name:'Durgan',desc:'Bangsa cebol, ahli tambang dan pembuat mesin.',hp:0,damage:3,cp:0,tone:null,height:.78,genders:['pria'],skill:{name:'Zirah Raksasa',desc:'Damage serangan lawan berkurang 50% selama 3 giliran.'}},
+ {id:'durgan',name:'Durgan',desc:'Bangsa cebol, ahli tambang dan pembuat mesin.',hp:0,damage:3,cp:0,tone:null,height:.66,genders:['pria'],skill:{name:'Zirah Raksasa',desc:'Damage serangan lawan berkurang 50% selama 3 giliran.'}},
  {id:'elyra',name:'Elyra',desc:'Bangsa tinggi bertelinga runcing, pemuja cahaya.',hp:0,damage:0,cp:15,tone:null,height:1,genders:['pria','wanita'],skill:{name:'Roh Fajar',desc:'Memanggil roh untuk satu serangan besar.'}}
 ];
 const types=[
