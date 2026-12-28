@@ -9,9 +9,11 @@ Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
 - `css/style.css`: semua gaya tampilan.
 - `js/engine.js`: aturan game (karakter, pertarungan, toko, kebun, latihan Uyo). Tanpa tampilan, jadi bisa dites.
 - `js/app.js`: semua layar dan tombol. `js/mini.js`: 9 minigame dan mode berdua.
+- `js/story.js`: semua teks cerita dan ucapan lawan. Ubah kalimatnya di sini, tanpa menyentuh aturan game.
 - `js/appearance-art.js`: penyusun karakter dari lapisan. `js/gear-art.js`: topi, sayap, dan aksesori. `js/element-art.js`: lambang elemen.
 - `js/farm-art.js`: gambar kebun, pendamping, dan ikon latihan. `js/sprite-art.js`: gambar musuh. `js/battle-fx.js`: animasi pertarungan.
 - `img/`: gambar yang dipakai game.
+  - Monster: `img/musuh/monster-<nama>.png`, nama lawannya didaftarkan di `names` pada `js/sprite-art.js`.
   - `karakter/`: lapisan badan, baju, rambut, dan senjata. `musuh/`: musuh dan bos. `benda/`: Uyo, pendamping, tanaman, dan benda minigame.
   - `latar/`: latar pertarungan, kota, dan peta. Letak tombol peta di `places`, letak asap, lampu, dan kristal di `mapLife` (keduanya di `js/app.js`).
 - `art/`: gambar sumber, dengan pembagian folder yang sama. Gambar baru ditaruh langsung di `art/`, lalu dirapikan setelah dipasang.
@@ -23,6 +25,8 @@ Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
 - `crops`: bibit, harga, waktu tumbuh (detik).
 - `ripeTime`, `raidTime`, `raidGap`: lama matang, lama serangan monyet, jeda antar serangan.
 - `trainReward`: hadiah latihan. `uyoDamage`: bonus serangan Uyo.
+- `missions`: 20 misi cerita, dua per level, terbuka berurutan (`missionOpen`). Misi baru juga butuh teks di `js/story.js`. `el` adalah elemen lawan.
+- `beats`, `matchup`: roda elemen dan bonusnya. `jurusSet`: jurus gratis tiap level. `burnTick`, `flowHeal`: bara dan pemulihan.
 - `missions`, `hunts`, `duels`, `exam`: lawan dan hadiah. `skill` adalah jurus lawan tiap 3 giliran, `next` adalah lawan berikutnya.
 - `agility`, `foeAgility`: siapa yang menyerang dulu. `allies`: teman bayaran. `dailyPrizes`: hadiah harian.
 - `bosses`: bos harian. `pattern` adalah urutan serangannya. `weapons`: senjata pandai besi.

@@ -22,6 +22,9 @@ mix = np.where(np.asarray(near) > 0, amount, 0)
 mix = np.clip((mix - 0.04) / 0.86, 0, 1)
 alpha = 1 - mix
 clean = (rgb - mix[..., None] * np.array(color)) / np.maximum(alpha, 0.05)[..., None]
+if key == "hijau":  # cahaya biru di dekat latar hijau meninggalkan pinggiran hijau
+    edge = np.asarray(near.resize((near.width // 4, near.height // 4)).filter(ImageFilter.MaxFilter(15)).resize(near.size)) > 0
+    clean[..., 1] = np.where(edge, np.minimum(clean[..., 1], np.maximum(clean[..., 0], clean[..., 2])), clean[..., 1])
 img = Image.fromarray(np.dstack([np.clip(clean, 0, 255), alpha * 255]).astype("uint8"), "RGBA")
 names = out.split(",")
 if len(names) not in (1, 6):

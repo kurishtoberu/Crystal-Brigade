@@ -1,4 +1,4 @@
-/* Original magic emblems for Kazehara's five elemental schools. */
+/* Original magic emblems for Astera's five elemental schools. */
 (function(root){
  const art={
   angin:{color:'#84e0b4',dark:'#183b36',light:'#e3fff0'},

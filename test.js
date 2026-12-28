@@ -22,7 +22,7 @@ const old=G.migrate({name:'Lama',element:'air',look:0,level:4,xp:0,gold:7,potion
 assert.equal(old.activePet,'fox');assert(old.ownedPets.includes('uyo'));assert.equal(old.gold,7);assert.equal(old.farm.plots.length,6);
 old.farm.bag=['x',-3,2.5];old.farm.plots=[{c:9,t}];G.migrate(old);assert.deepEqual(old.farm.bag,[0,0,2]);assert.equal(old.farm.plots[0],null);
 // ---------- aturan pertarungan ----------
-const mid=()=>.5,M=id=>G.allMissions.find(m=>m.id===id),hero=(el='api',lv=5)=>{const h=G.create('Uji',el,0);h.level=lv;h.gold=999;return h};
+const mid=()=>.5,M=id=>G.allMissions.find(m=>m.id===id),hero=(el='api',lv=5)=>{const h=G.create('Uji',el,0);h.level=lv;h.gold=999;h.completed=Object.fromEntries(G.missions.map(m=>[m.id,1]));return h};
 // kelincahan: ninja setara menyerang dulu, roh tidak
 let h=hero('api',1);assert(G.begin(h,M('m2')).hp<G.maxHP(h));assert.equal(G.begin(h,M('m1')).hp,G.maxHP(h));
 h=hero('api',4);for(let i=0;i<3;i++)G.trainTalent(h,'swift');assert.equal(G.begin(h,M('m2')).hp,G.maxHP(h));
@@ -49,7 +49,7 @@ assert(G.claimDaily(h,'2026-1-1'));assert.equal(G.claimDaily(h,'2026-1-1'),null)
 h=hero('api',2);f=JSON.parse(JSON.stringify({mission:{id:'m1',enemy:'Roh Bambu',type:'spirit',level:1,hp:85,atk:12,xp:55,gold:45},hp:100,cp:50,enemyHP:85,turn:1,cool:0,scrollCooldowns:{},burn:0,done:false,logs:[],last:'',result:null}));
 assert(G.canTai(h,f)&&G.act(h,f,'attack',mid));
 const lama=G.migrate({name:'Lama',element:'air',look:0,level:6,xp:0,gold:7,potions:1,boost:0,completed:{},talents:{power:2,vital:1,focus:1},learned:['bara-lotus','busur-kilat','pilar-jade']});
-assert.equal(lama.learned.length,3);assert.equal(G.talentPoints(lama),1);
+assert.deepEqual(lama.learned.filter(id=>!id.startsWith('j-')),['bara-lotus','busur-kilat','pilar-jade']);assert.equal(G.talentPoints(lama),1);
 // ---------- bos harian, pandai besi, segel ----------
 h=hero('api',3);h.activePet=null;const boss=M('b1');f=G.begin(h,boss);
 assert.equal(G.foeMove(f),null);G.act(h,f,'charge',mid);assert.equal(G.foeMove(f).effect,'bind');f.foeTurns=4;assert.equal(G.foeMove(f),null);
@@ -74,7 +74,7 @@ const v6=G.migrate({name:'V6',element:'api',look:0,level:5,xp:0,gold:1,potions:0
 assert.deepEqual([...v6.gear].sort(),['charm','palu','seal','vest']);assert(!('weapon'in v6));assert.equal(v6.ownedGear.includes('vest'),true);assert.deepEqual(G.migrate(JSON.parse(JSON.stringify(v6))).gear,v6.gear);
 assert.equal(v6.appearance,undefined);assert(G.setAppearance(v6,{gender:'x',hairStyle:99,hairColor:3,skinColor:-1},9));assert.deepEqual(v6.appearance,{gender:'pria',hairStyle:0,hairColor:3,skinColor:1});assert.equal(v6.look,0);
 // ---------- bangsa dan tipe tempur ----------
-const nation=(race,type,lv=1)=>{const h=G.create('Uji','api',0,undefined,race,type);h.level=lv;h.gold=999;h.activePet=null;return h};
+const nation=(race,type,lv=1)=>{const h=G.create('Uji','api',0,undefined,race,type);h.level=lv;h.gold=999;h.activePet=null;h.completed={m1:1};return h};
 assert.deepEqual(G.typesFor('mekara'),['petarung','penembak']);assert.deepEqual(G.typesFor('elyra'),['petarung','penembak','pemusat']);assert.deepEqual(G.typesFor('x'),[]);
 assert.equal(G.maxHP(nation('mekara','penembak')),150);assert.equal(G.maxHP(nation('durgan','petarung',2)),156);
 assert.equal(G.maxCP(nation('elyra','pemusat')),110);assert.equal(G.getBonus(nation('durgan','penembak'),'damage'),3);
@@ -120,4 +120,36 @@ assert.equal(G.duelFor(nation('mekara','petarung'),M('m1')),M('m1'));assert.equa
 assert.equal(make('elyra','petarung').gender,'wanita');for(const r of ['mekara','durgan'])assert.deepEqual([make(r,'petarung').gender,make(r,'petarung').hairColor],['pria',3]);
 const k=G.migrate({name:'Kuno',element:'api',look:0,level:4,xp:0,gold:7,potions:1,boost:0,completed:{},appearance:w});assert.equal(k.appearance.gender,'wanita');
 assert(G.setNation(k,'durgan','petarung'));assert.equal(k.appearance.gender,'pria');G.setAppearance(k,w);assert.equal(k.appearance.gender,'pria')}
+// cerita: misi berurutan, tiap level punya dua misi, dan teksnya lengkap
+{const S=require('./js/story.js'),st=G.create('Uji','api',0,undefined,'durgan','petarung');st.level=10;
+assert.equal(G.missions.length,20);for(let l=1;l<=10;l++)assert.equal(G.missions.filter(m=>m.level===l).length,2);
+assert(G.missionOpen(st,G.missions[0]));assert(!G.missionOpen(st,G.missions[1]));assert.throws(()=>G.begin(st,G.missions[1]));
+let s=G.begin(st,G.missions[0]);assert.equal(s.first,true);const g0=st.gold,r0=st.potions;s.enemyHP=1;G.act(st,s,'attack',()=>.5);assert.equal(st.gold-g0,G.missions[0].gold*2);assert.equal(st.potions-r0,1);
+assert(G.missionOpen(st,G.missions[1])&&G.missionOpen(st,G.missions[0]));s=G.begin(st,G.missions[0]);assert.equal(s.first,false);const g1=st.gold;s.enemyHP=1;G.act(st,s,'attack',()=>.5);assert.equal(st.gold-g1,G.missions[0].gold);
+// simpanan lama: misi lama tetap selesai, dan cerita lanjut dari misi baru pertama
+const lm=G.migrate({name:'Lama',element:'api',look:0,level:7,xp:0,gold:1,potions:0,boost:0,completed:{m1:3,m2:1,m3:1,m4:1,m5:2},race:'elyra',type:'pemusat'});
+assert.equal(G.missions.find(m=>!lm.completed[m.id]).id,'m6');assert(G.missionOpen(lm,M('m6'))&&G.missionOpen(lm,M('m5'))&&!G.missionOpen(lm,M('m7')));
+const low=G.create('Uji','api',0);low.completed={m1:1,m2:1};assert(!G.missionOpen(low,M('m6')));
+// dua misi per level cukup untuk naik level
+for(let l=1;l<=9;l++)assert(G.missions.filter(m=>m.level===l).reduce((n,m)=>n+m.xp,0)>=G.threshold(l));
+for(const m of G.missions){for(const k of ['before','after'])for(const r of G.races){const t=S.lines(m.id,k,r.id,'Uji');assert(t.length>=2,m.id+k);for(const [who,text] of t){assert(who===''||S.cast[who]||[m,...(m.next||[])].some(x=>x.enemy===who),m.id+' '+who);assert(typeof text==='string'&&text&&!/[{}]|undefined/.test(text),m.id+k)}}}
+for(const m of G.allMissions)for(const x of [m,...(m.next||[])])assert(S.say[x.enemy]||m.kind==='arena',x.enemy);for(const n of ['Vektor-7','Brogan','Selune'])assert(S.say[n]);
+assert.equal(S.chapters.flatMap(c=>c.levels).join(),'1,2,3,4,5,6,7,8,9,10')}
+// elemen: roda kuat-lemah, efek ikut level, dan jurus baru di tiap level
+{assert.equal(new Set(Object.values(G.beats)).size,5);for(const e in G.beats){assert.equal(G.weakTo(G.beats[e]),e);assert.equal(G.matchup(e,G.beats[e]),1.25);assert.equal(G.matchup(G.beats[e],e),.85);assert.equal(G.matchup(e,e),1)}assert.equal(G.matchup('api',null),1);
+for(const x of G.allMissions)for(const f of [x,...(x.next||[])])assert(!f.el||G.elements[f.el],f.enemy);
+const mk=(el,lv,t='petarung')=>{const h=G.create('Uji',el,0,undefined,'durgan',t);h.level=lv;h.activePet=null;h.completed=Object.fromEntries(G.missions.map(m=>[m.id,1]));return G.migrate(h)};
+const hit=el=>{const h=mk(el,7),b=G.begin(h,M('m13'));G.act(h,b,'skill0',()=>.5);return b.lastTurn};assert.equal(hit('air').match,1.25);assert.equal(hit('angin').match,.85);assert.equal(hit('tanah').match,1);
+assert.equal(G.burnTick(mk('api',1)),8);assert.equal(G.flowHeal(mk('air',1)),24);assert(G.burnTick(mk('api',10))>8&&G.flowHeal(mk('air',10))>24);
+for(const el in G.elements)for(const t of ['petarung','penembak','pemusat'])for(let l=2;l<=10;l++){const names=G.jurusFor(mk(el,l,t)).filter(s=>s.level===l);assert(l===3?names.length===0:names.length===1)}
+const up=G.create('Uji','api',0,undefined,'durgan','petarung');up.xp=G.threshold(1)-1;const b=G.begin(up,M('m1'));b.enemyHP=1;G.act(up,b,'attack',()=>.5);assert.equal(up.level,2);assert.deepEqual(b.jurus,['Tendangan Baja']);assert.deepEqual(up.equipped,['j-petarung-2']);
+up.gold=999;assert(G.changeType(up,'penembak'));assert.deepEqual(up.equipped,['j-penembak-2']);assert(!up.learned.includes('j-petarung-2'));
+// simpanan lama level tinggi langsung menguasai jurus levelnya; pilihan jurus lama tidak dibuang
+const o=mk('api',8);assert.deepEqual(o.learned.length,6);const q=G.migrate({...o,learned:['bara-lotus'],equipped:['bara-lotus']});assert(q.equipped.includes('bara-lotus')&&q.learned.length===7);
+assert.equal(G.ownedElements(q).size,1)}
+// temuan tinjauan: hadiah jurus level 3, slot terisi saat memilih bangsa, jurus gratis tidak bisa dibeli, dan pertarungan lama
+{const t=G.create('Uji','api',0,undefined,'durgan','petarung');t.level=2;G.migrate(t);t.xp=G.threshold(2)-1;const b=G.begin(t,M('m1'));b.enemyHP=1;G.act(t,b,'attack',()=>.5);assert.deepEqual(b.jurus,['Surya Kembar']);
+const n=G.migrate({name:'Lama',element:'air',look:0,level:8,xp:0,gold:500,potions:0,boost:0,completed:{}});assert(G.setNation(n,'elyra','pemusat'));assert.deepEqual(n.equipped,['j-air-8','j-pemusat-7','j-air-6','j-pemusat-5']);
+assert.equal(G.buyScroll(n,'j-petarung-2'),false);assert.equal(n.gold,500);
+const o={mission:{...M('m4')}},fresh=G.create('Uji','api',0);assert.equal(G.fixBattle(fresh,o).first,true);assert.equal(G.fixBattle({...fresh,completed:{m4:1}},{mission:{...M('m4')}}).first,false);assert.equal(G.fixBattle(fresh,null),null)}
 console.log('Semua tes lolos');
