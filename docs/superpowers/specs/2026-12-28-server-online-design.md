@@ -19,11 +19,13 @@ Keduanya PostgreSQL. Data dari halaman resmi, dibaca 2026-12-28.
 | Kalau sepi | Proyek gratis berhenti setelah 1 minggu tanpa aktivitas | Tidur setelah 5 menit, bangun sendiri |
 | Cadangan data gratis | Tidak ada otomatis | Riwayat 6 jam dan 1 snapshot |
 | Berbayar | Mulai $25 per bulan, cadangan harian 7 hari | Bayar sesuai pakai, contoh resmi sekitar $16 per bulan |
-| Singapura | Ada | Belum dicek |
+| Singapura | Ada | Ada, termasuk login dan fungsi server |
+| Bahasa fungsi server | Belum dipastikan | Node.js 24, sama dengan CI repo ini |
+| Batas jam mesin gratis | Tidak ditemukan di halaman harga | 100 CU-jam per bulan, sekitar 400 jam menyala pada ukuran 0,25 CU. Kalau habis, database berhenti sampai bulan berikutnya atau naik paket |
 
-Sumber: supabase.com/pricing, supabase.com/docs/guides/functions/limits, supabase.com/docs/guides/platform/regions, neon.com/pricing, neon.com/docs/auth/overview.
+Sumber: supabase.com/pricing, supabase.com/docs/guides/functions/limits, supabase.com/docs/guides/platform/regions, neon.com/pricing, neon.com/docs/auth/overview, neon.com/docs/introduction/regions, neon.com/docs/introduction/plans, neon.com/docs/compute/functions/overview.
 
-**Saran: Supabase.** Login, database, dan fungsi server berada di satu tempat, dan wilayah Singapura sudah pasti ada. Neon lebih hemat dan tidak berhenti saat sepi, jadi tetap pilihan yang baik. Tabel dan fungsi SQL di bawah adalah PostgreSQL biasa, jadi bisa dipindah. Yang perlu ditulis ulang hanya login dan pembungkus fungsinya.
+**Saran: Supabase.** Login, database, dan fungsi server berada di satu tempat, biayanya tetap tiap bulan, dan versi gratisnya tidak berhenti saat ramai. Neon setara dan fungsi servernya memakai Node.js 24, tetapi versi gratisnya bisa berhenti di tengah bulan kalau pemain aktif lebih dari sekitar 13 jam per hari. Tabel dan fungsi SQL di bawah adalah PostgreSQL biasa, jadi bisa dipindah. Yang perlu ditulis ulang hanya login dan pembungkus fungsinya.
 
 ## Cara menghitung pertarungan
 | Cara | Kelebihan | Kekurangan |
