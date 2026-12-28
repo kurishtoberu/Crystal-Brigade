@@ -2,7 +2,7 @@
 
 Subjudul: Perang Tiga Bangsa. Nama lama: Shinobi Legacy. Nama repo dan kunci simpanan tidak ikut diganti.
 
-Gabungan Shinobi Legacy v0.5 dan Fight Spirit Brigade. Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
+Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
 
 ## Isi
 - `index.html`: pembuka game. `test.js`: tes aturan dan sintaks, jalankan `node test.js`.
@@ -33,9 +33,6 @@ Gabungan Shinobi Legacy v0.5 dan Fight Spirit Brigade. Klik dua kali `index.html
 - Baju baru butuh tiga gambar sumber: `art/karakter/baju-<nama>-asli.jpeg`, `art/karakter/wanita-baju-<nama>-asli.jpeg`, dan `art/karakter/durgan-baju-<nama>-asli.jpeg`.
 - Jurus pusaka: angka damage dan lamanya ada di fungsi `act`, cari `pusaka`. `duelists`: nama lawan arena tiap bangsa.
 - `sealSize`, `sealTries`: panjang segel dan jumlah percobaan di Tebak Segel.
-
-## Versi asli
-- `shinobi-v0.5-asli/`: berkas dari situs, tidak diubah. Hanya di komputer lokal, tidak ikut ke GitHub.
 
 ## Belum ada
 Akun, server, dan simpanan online. Progres hanya ada di browser (`shinobi-legacy-v01`).
