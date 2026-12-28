@@ -224,3 +224,13 @@ Keputusan pemilik 2026-12-28: game harus online. Aturan "jalan tanpa internet" d
 - Aturan pesanan ada di `engine.js` tanpa kode tampilan, jadi bisa dijalankan server: `createOrder`, `payOrder`, `cancelOrder`.
 - `payOrder` menolak nominal yang salah dan hanya mengisi diamond sekali per pesanan.
 - `salesOpen` tetap `false` sampai akun, simpanan pemain, dan `payOrder` berjalan di server.
+
+## 11. Tahap 3: Perang Tambang
+
+Sekali sehari di layar Arena (level 5). Tiga bangsa berebut satu tambang kristal.
+
+- Dua bangsa lawan mulai dengan 40-55 poin, bangsa pemain mulai dari 0.
+- Pemain punya 5 serangan per hari dan memilih bangsa yang diserang. Menang: +20 untuk bangsa pemain, -10 untuk lawan. Kalah atau kabur: +10 untuk lawan.
+- Lawan mengikuti level pemain. Satu lawan satu, tanpa teman.
+- Setelah 5 serangan, hasil diambil. Poin tertinggi menang: gold, dan gold dari semua pertarungan +20% selama 24 jam. Kalah tetap mendapat sepertiga hadiah gold.
+- Bonusnya hanya gold, bukan kekuatan.

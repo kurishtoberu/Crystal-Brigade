@@ -191,4 +191,17 @@ assert.deepEqual(G.shownGear(n),['armor']);n.gear=['blade','robe'];assert.deepEq
 const d=n.diamond;assert.equal(G.renamePlayer(n,'   '),false);assert.equal(G.renamePlayer(n,'Uji'),false);assert(G.renamePlayer(n,'  Nama Baru  '));assert.equal(n.name,'Nama Baru');assert.equal(n.diamond,d-G.renamePrice);
 G.setCostume(n,'armor');const s=G.migrate(JSON.parse(JSON.stringify(n)));assert.deepEqual([s.orders,s.costumes,s.costume],[n.orders,['armor'],'armor']);
 const x=G.migrate({...n,orders:[{id:'<b>',status:'lunas'},null,5],costumes:['palsu','blade'],costume:'vest'});assert.deepEqual([x.orders,x.costumes,x.costume],[[],[],null])}
+// perang tambang: 5 serangan sehari, poin, hasil sekali, dan bonus gold 24 jam
+{const N=()=>{const h=G.create('Uji','api',0,undefined,'durgan','petarung');h.level=6;h.activePet=null;h.completed={m1:1};return G.migrate(h)},mid=()=>.5,D='2026-1-1';
+const n=N(),w=G.getWar(n,D,mid);assert.equal(w.left,5);assert.equal(w.score.durgan,0);assert(w.score.mekara>=40&&w.score.elyra<=55);assert.equal(G.getWar(n,D),w);
+assert.equal(G.warFoe(n,'durgan'),null);assert.equal(G.claimWar(n),null);const low=N();low.level=4;G.getWar(low,D);assert.equal(G.warFoe(low,'elyra'),null);
+const fight=(h,to,win)=>{const m=G.warFoe(h,to);assert.equal(m.race,to);const b=G.begin(h,m);assert.deepEqual(b.allies,[]);if(win){b.enemyHP=1;G.act(h,b,'attack',mid)}else{b.hp=1;b.mission.atk=999;b.enemyHP=9999;while(!b.done)G.act(h,b,'charge',()=>.99)}assert.equal(b.result,win?'win':'lose');return b};
+const e0=w.score.elyra;fight(n,'elyra',true);assert.deepEqual([w.score.durgan,w.score.elyra,w.left],[20,e0-10,4]);assert.equal(n.completed.war,undefined);fight(n,'elyra',false);assert.deepEqual([w.score.elyra,w.left],[e0,3]);
+const m0=w.score.mekara,q=G.begin(n,G.warFoe(n,'mekara')),L=n.losses;G.abandon(n,q);assert.deepEqual([w.score.mekara,w.left,n.losses],[m0+10,2,L+1]);
+fight(n,'mekara',true);fight(n,'mekara',true);assert.equal(w.left,0);assert.equal(G.warFoe(n,'elyra'),null);
+w.score.durgan=999;const g=n.gold,r=G.claimWar(n,1000);assert.equal(r.won,true);assert.equal(n.gold,g+r.gold);assert.equal(n.warBonus,1000+864e5);assert.equal(G.claimWar(n),null);
+n.warBonus=Date.now()+1e6;let b=G.begin(n,M('m1')),g1=n.gold;b.enemyHP=1;G.act(n,b,'attack',mid);assert.equal(n.gold-g1,Math.round(M('m1').gold*1.2));assert.equal(b.earned,n.gold-g1);
+n.warBonus=1;b=G.begin(n,M('m1'));g1=n.gold;b.enemyHP=1;G.act(n,b,'attack',mid);assert.equal(n.gold-g1,M('m1').gold);
+const k=N();const kw=G.getWar(k,D,mid);kw.left=0;const kr=G.claimWar(k);assert.equal(kr.won,false);assert(kr.gold>0&&kr.gold<r.gold);assert.equal(k.warBonus,0);assert.equal(G.getWar(k,'2026-1-2').left,5);
+const s=G.migrate(JSON.parse(JSON.stringify(n)));assert.deepEqual(s.war,n.war);for(const bad of [5,{day:D},{day:D,left:9,score:{}}])assert.equal(G.migrate({...N(),war:bad,warBonus:'x'}).war,null)}
 console.log('Semua tes lolos');

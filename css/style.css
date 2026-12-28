@@ -292,3 +292,4 @@ body:has(#arena:not([hidden])) #toast{display:none!important}
 @media(max-width:490px){.story .portrait{width:84px}.modal .story{padding:16px}.speech{font-size:13px;margin-right:3%;padding:7px 10px}.mission .story-again{width:auto}}
 .map-marker:disabled{opacity:1;filter:grayscale(1) brightness(.72);cursor:not-allowed}
 .diamond-pill{padding:5px 12px;border:1px solid #4f9fc4;border-radius:7px;background:#1d3a48;color:#9fe0ff;font-weight:bold;font-size:14px}#rename{width:100%;padding:10px;font-size:16px}
+.war{padding:16px;border:1px solid #7b6a48;border-radius:9px;background:#22323a}.war h2{margin-top:0}.war .meter{margin:8px 0}.war .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}.war .primary{padding:10px 15px}

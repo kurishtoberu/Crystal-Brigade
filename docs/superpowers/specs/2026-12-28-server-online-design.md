@@ -1,6 +1,6 @@
 # Rancangan: Crystal Brigade online
 
-Tanggal: 2026-12-28. Status: **menunggu persetujuan**. Belum ada kode server.
+Tanggal: 2026-12-28. Status: **ditunda**. Keputusan pemilik 2026-12-28: servernya nanti memakai VPS Contabo (Node.js dan PostgreSQL), dan sekarang fokus lokal. Bagian Supabase dan Neon di bawah tinggal catatan perbandingan.
 
 ## Tujuan
 Pemain masuk dengan akun, karakternya tersimpan di server, dan bisa dimainkan dari perangkat mana pun. Gold, level, dan diamond tidak bisa diubah dari browser. Setelah itu diamond bisa dijual dengan rupiah.

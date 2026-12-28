@@ -275,7 +275,7 @@ function migrate(p){
  const worn=cleanItems(p.weapon?[p.weapon,...(p.gear||[])]:p.gear,gears).filter(id=>!valid(weapons,id)||p.weapons[id]);delete p.weapon;
  p.ownedGear=[...new Set([...shopGears.filter(g=>g.price===0).map(g=>g.id),...cleanItems(p.ownedGear,shopGears),...weapons.filter(w=>p.weapons[w.id]).map(w=>w.id),...worn])];
  p.gear=gearSlots.map(x=>worn.find(id=>valid(gears,id).slot===x.id)).filter(Boolean);if(p.appearance)p.appearance=normalizeAppearance(p.appearance);fitGender(p);
- p.diamond=count(p.diamond);p.orders=cleanOrders(p.orders);p.costumes=cleanItems(p.costumes,costumes());p.costume=p.costumes.includes(p.costume)?p.costume:null;p.bossDay=p.bossDay&&typeof p.bossDay==='object'?p.bossDay:{};
+ p.war=cleanWar(p.war);p.warBonus=Number.isFinite(p.warBonus)?p.warBonus:0;p.diamond=count(p.diamond);p.orders=cleanOrders(p.orders);p.costumes=cleanItems(p.costumes,costumes());p.costume=p.costumes.includes(p.costume)?p.costume:null;p.bossDay=p.bossDay&&typeof p.bossDay==='object'?p.bossDay:{};
  p.allies=cleanItems(p.allies,allies).slice(0,allyLimit);p.exam=p.exam===true;p.daily=typeof p.daily==='string'?p.daily:'';p.uyo=count(p.uyo);p.farm=cleanFarm(p.farm);p.slots=Array.isArray(p.slots)&&p.slots.length===3?p.slots:[...trainSlots];p.sound=p.sound!==false;
  const old=p.talents||{};p.talents=Object.fromEntries(talents.map(t=>[t.id,Math.max(0,Math.floor(Number(old[t.id])||0))]));p.school=valid(schools,p.school)?p.school:null;return p;
 }
@@ -350,7 +350,7 @@ function duelFor(p,m){
 }
 function begin(p,m){
  if(p.level<m.level)throw Error('Level belum cukup');
- migrate(p);if(!missionOpen(p,m))throw Error('Misi ini belum terbuka');m=duelFor(p,m);if(bossDone(p,m))throw Error('Bos ini sudah dikalahkan hari ini');const team=m.kind==='arena'?[]:p.allies;if(team.length)p.allies=[];
+ migrate(p);if(!missionOpen(p,m))throw Error('Misi ini belum terbuka');if(m.war){if(!p.war?.left)throw Error('Serangan hari ini habis');p.war.left--}m=duelFor(p,m);if(bossDone(p,m))throw Error('Bos ini sudah dikalahkan hari ini');const team=m.kind==='arena'?[]:p.allies;if(team.length)p.allies=[];
  const b={mission:{...m},first:missions.some(x=>x.id===m.id)&&!p.completed[m.id],stage:0,allies:team,hp:maxHP(p),cp:maxCP(p),enemyHP:m.hp,turn:1,cool:0,scrollCooldowns:{},burn:0,foe:{},self:{},foeTurns:0,done:false,logs:[m.enemy+' muncul! Pertarungan dimulai.'],last:'',result:null};
  opening(p,b);return b;
 }
@@ -362,7 +362,30 @@ function nextFoe(p,b){
  b.hp=Math.min(maxHP(p),b.hp+Math.round(maxHP(p)*.25));b.cp=Math.min(maxCP(p),b.cp+30);
  b.logs.unshift(n.enemy+' maju! Kamu sempat memulihkan diri.');opening(p,b);return true;
 }
-function reward(p,m,first){p.gold+=m.gold*(first?2:1);if(first)p.potions++;p.wins++;p.completed[m.id]=(p.completed[m.id]||0)+1;if(m.id==='exam')p.exam=true;return gainXP(p,m.xp)}
+// ---------- Perang Tambang ----------
+const warAttacks=5,warBonusRate=.2,warHours=24;
+const cleanWar=w=>w&&typeof w.day==='string'&&Number.isInteger(w.left)&&w.left>=0&&w.left<=warAttacks&&races.every(r=>Number.isFinite(w.score?.[r.id]))?w:null;
+// Perang hari ini. Hari baru memulai perang baru.
+function getWar(p,day=today(),rng=Math.random){
+ migrate(p);if(!p.race)return null;
+ if(p.war?.day!==day)p.war={day,left:warAttacks,claimed:false,score:Object.fromEntries(races.map(r=>[r.id,r.id===p.race?0:40+Math.floor(rng()*16)]))};
+ return p.war;
+}
+// Prajurit bangsa lawan yang mengikuti level pemain.
+function warFoe(p,target){
+ const w=p.war,l=p.level,race=valid(races,target);if(!w||!w.left||!race||target===p.race||!placeOpen(p,'arena'))return null;
+ const kit={mekara:['golem','petir','Rentetan Baja','stun'],durgan:['golem','tanah','Hantaman Palu','bleed'],elyra:['mask','angin','Panah Cahaya','burn']}[target];
+ return {kind:'arena',war:target,id:'war',name:'Perang Tambang',rank:'-',level:l,race:target,enemy:duelists[target],type:kit[0],el:kit[1],skill:{name:kit[2],effect:kit[3]},hp:200+l*105,atk:Math.round(24+l*4.2),xp:25+l*8,gold:20+l*10,desc:'Prajurit '+race.name+' di garis depan.'};
+}
+function warResult(p,m,won){const s=p.war?.score;if(!m.war||!s)return;if(won){s[p.race]+=20;s[m.war]=Math.max(0,s[m.war]-10)}else s[m.war]+=10}
+const warLeads=p=>races.every(r=>r.id===p.race||p.war.score[p.race]>p.war.score[r.id]);
+function claimWar(p,now=Date.now()){
+ const w=p.war;if(!w||w.left||w.claimed)return null;w.claimed=true;
+ const won=warLeads(p),full=150+p.level*30,gold=won?full:Math.round(full/3);p.gold+=gold;if(won)p.warBonus=now+warHours*36e5;return {won,gold};
+}
+function abandon(p,b){p.losses++;warResult(p,b.mission,false)}
+const earnedGold=(p,m,first)=>Math.round(m.gold*(first?2:1)*(p.warBonus>Date.now()?1+warBonusRate:1));
+function reward(p,m,first,gold){p.gold+=gold;if(first)p.potions++;p.wins++;if(m.war)warResult(p,m,true);else p.completed[m.id]=(p.completed[m.id]||0)+1;if(m.id==='exam')p.exam=true;return gainXP(p,m.xp)}
 const hasStatus=b=>Object.values(b.self||{}).some(n=>n>0);
 const canPotion=(p,b)=>p.potions>0&&(b.hp<maxHP(p)||hasStatus(b));
 const taiHP=p=>Math.round(maxHP(p)*.08);
@@ -440,7 +463,7 @@ function act(p,b,key,rng=Math.random){
  if(b.enemyHP<=0){
   turn.cleared=true;log(m.enemy+' tumbang!');
   if(nextFoe(p,b)){cool();return true}
-  b.done=true;b.result='win';b.gained=reward(p,m,b.first);b.jurus=p.newJurus;b.loot=bossLoot(p,m,rng);if(b.loot)log(b.loot+'.');log('Misi selesai! +'+m.xp+' EXP, +'+m.gold*(b.first?2:1)+' gold'+(b.first?', +1 ramuan':'')+'.');return true;
+  b.done=true;b.result='win';b.earned=earnedGold(p,m,b.first);b.gained=reward(p,m,b.first,b.earned);b.jurus=p.newJurus;b.loot=bossLoot(p,m,rng);if(b.loot)log(b.loot+'.');log('Misi selesai! +'+m.xp+' EXP, +'+b.earned+' gold'+(b.first?', +1 ramuan':'')+'.');return true;
  }
  if(self.bind)self.bind--;
  for(const k of ['burn','bleed'])if(self[k]){const n=Math.min(b.hp,5+m.level*2);b.hp-=n;self[k]--;log(statusName[k]+': -'+n+' HP.')}
@@ -466,9 +489,9 @@ function act(p,b,key,rng=Math.random){
   }
   if(b.hp>0&&turn.reply!=='stun'&&foeReady(b))log(m.enemy+' menyiapkan '+foeMove(b).name+'.'+(foeMove(b).effect==='heal'?'':' Bertahanlah!'));
  }
- if(b.hp<=0){b.done=true;b.result='lose';p.losses++;log('Kamu kembali ke kota untuk pulih.')}
+ if(b.hp<=0){b.done=true;b.result='lose';p.losses++;warResult(p,m,false);log('Kamu kembali ke kota untuk pulih.')}
  cool();return true;
 }
 function buy(p,item){if(item==='potion'&&p.gold>=30){p.gold-=30;p.potions++;return true}if(item==='training'&&p.gold>=100&&p.boost<boostMax(p)){p.gold-=100;p.boost+=3;return true}return false}
-const api={salesOpen,diamondPacks,createOrder,payOrder,cancelOrder,costumes,costumePrice,buyCostume,setCostume,shownGear,renamePrice,renamePlayer,appearancePrice,appearanceCost,changeAppearance,placeLevel,placeOpen,boostMax,jobs,jobsFor,setJob,fixBattle,jurus,jurusFor,beats,weakTo,matchup,burnTick,flowHeal,missionOpen,raceGender,pusakaPower,duelFor,canPusaka,races,types,typesFor,typePrice,setNation,changeType,weapons,weaponMax,weaponDamage,forgeCost,forge,setGear,equippedGear,gearSlots,gearText,shopGears,elementGuide,hairstyles,hairColors,skinColors,appearanceDefault,normalizeAppearance,setAppearance,newSeal,checkSeal,sealSize,sealTries,bosses,bossDone,foeMove,allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,elementLimit,ownedElements,elementOpen,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,elements,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
+const api={getWar,warFoe,claimWar,warLeads,abandon,warAttacks,warBonusRate,warHours,salesOpen,diamondPacks,createOrder,payOrder,cancelOrder,costumes,costumePrice,buyCostume,setCostume,shownGear,renamePrice,renamePlayer,appearancePrice,appearanceCost,changeAppearance,placeLevel,placeOpen,boostMax,jobs,jobsFor,setJob,fixBattle,jurus,jurusFor,beats,weakTo,matchup,burnTick,flowHeal,missionOpen,raceGender,pusakaPower,duelFor,canPusaka,races,types,typesFor,typePrice,setNation,changeType,weapons,weaponMax,weaponDamage,forgeCost,forge,setGear,equippedGear,gearSlots,gearText,shopGears,elementGuide,hairstyles,hairColors,skinColors,appearanceDefault,normalizeAppearance,setAppearance,newSeal,checkSeal,sealSize,sealTries,bosses,bossDone,foeMove,allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,elementLimit,ownedElements,elementOpen,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,elements,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
 })(typeof window!=='undefined'?window:globalThis);
