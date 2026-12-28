@@ -291,3 +291,4 @@ body:has(#arena:not([hidden])) #toast{display:none!important}
 .new-jurus,.element-match{color:var(--gold)}
 @media(max-width:490px){.story .portrait{width:84px}.modal .story{padding:16px}.speech{font-size:13px;margin-right:3%;padding:7px 10px}.mission .story-again{width:auto}}
 .map-marker:disabled{opacity:1;filter:grayscale(1) brightness(.72);cursor:not-allowed}
+.diamond-pill{padding:5px 12px;border:1px solid #4f9fc4;border-radius:7px;background:#1d3a48;color:#9fe0ff;font-weight:bold;font-size:14px}#rename{width:100%;padding:10px;font-size:16px}

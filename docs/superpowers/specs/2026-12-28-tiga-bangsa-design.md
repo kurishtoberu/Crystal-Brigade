@@ -215,3 +215,12 @@ Keputusan pemilik 2026-12-28: tempat di peta terbuka karena level, bukan gold, s
 | 5 | Arena |
 
 Latihan daya yang dibeli dengan gold juga dibatasi +3 per level.
+
+## 10. Arah: game online dengan penjualan diamond
+
+Keputusan pemilik 2026-12-28: game harus online. Aturan "jalan tanpa internet" di `rules.md` perlu diganti atas persetujuan kedua pengembang. Rancangan servernya belum dibuat.
+
+- Diamond hanya bisa dibeli dengan rupiah dan hanya untuk tampilan: kostum, penampilan, dan nama. Gold tidak dijual, karena gold membeli kekuatan.
+- Aturan pesanan ada di `engine.js` tanpa kode tampilan, jadi bisa dijalankan server: `createOrder`, `payOrder`, `cancelOrder`.
+- `payOrder` menolak nominal yang salah dan hanya mengisi diamond sekali per pesanan.
+- `salesOpen` tetap `false` sampai akun, simpanan pemain, dan `payOrder` berjalan di server.

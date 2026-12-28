@@ -189,6 +189,31 @@ const appearancePrice=50;
 const sameAppearance=(p,a,look)=>p.look===look&&JSON.stringify(p.appearance)===JSON.stringify(normalizeAppearance(a));
 const appearanceCost=(p,a,look)=>!p.appearance||sameAppearance(p,a,look)?0:appearancePrice;
 function changeAppearance(p,a,look){migrate(p);const cost=appearanceCost(p,a,look);if(p.diamond<cost)return false;p.diamond-=cost;return setAppearance(p,a,look)}
+// ---------- Toko diamond ----------
+// Harga paket masih contoh. `salesOpen` baru boleh true setelah payOrder dijalankan server, bukan browser.
+const salesOpen=false,costumePrice=100,renamePrice=30;
+const diamondPacks=[
+ {id:'d1',diamond:50,bonus:0,price:10000},
+ {id:'d2',diamond:100,bonus:10,price:20000},
+ {id:'d3',diamond:250,bonus:50,price:50000},
+ {id:'d4',diamond:500,bonus:150,price:100000}
+];
+const orderStates=['menunggu','lunas','batal'];
+const cleanOrders=a=>Array.isArray(a)?a.filter(o=>/^CB-[A-Z0-9-]+$/.test(o?.id)&&orderStates.includes(o.status)&&valid(diamondPacks,o.pack)&&[o.diamond,o.price,o.at].every(Number.isFinite)):[];
+// Isi dan harga dicatat saat memesan, jadi perubahan harga tidak mengubah pesanan lama. Satu pesanan menunggu per pemain.
+function createOrder(p,packId,now=Date.now()){
+ migrate(p);const k=valid(diamondPacks,packId);if(!k||p.orders.some(o=>o.status==='menunggu'))return null;
+ const o={id:'CB-'+now.toString(36).toUpperCase()+'-'+(p.orders.length+1),pack:k.id,diamond:k.diamond+k.bonus,price:k.price,status:'menunggu',at:now};p.orders.unshift(o);return o;
+}
+// Dipanggil saat pembayaran terbukti masuk. Aman bila terpanggil dua kali: diamond hanya masuk sekali.
+function payOrder(p,id,paid){migrate(p);const o=valid(p.orders,id);if(!o||o.status!=='menunggu'||paid!==o.price)return false;o.status='lunas';p.diamond+=o.diamond;return true}
+function cancelOrder(p,id){migrate(p);const o=valid(p.orders,id);if(!o||o.status!=='menunggu')return false;o.status='batal';return true}
+// Kostum hanya mengganti gambar baju. Kekuatan tetap dari baju yang dipasang.
+const costumes=()=>shopGears.filter(g=>g.slot==='body'&&g.price>0);
+function buyCostume(p,id){migrate(p);if(!valid(costumes(),id)||p.costumes.includes(id)||p.diamond<costumePrice)return false;p.diamond-=costumePrice;p.costumes.push(id);p.costume=id;return true}
+function setCostume(p,id){migrate(p);if(id!==null&&!p.costumes.includes(id))return false;p.costume=id;return true}
+const shownGear=p=>p.costume?[...p.gear.filter(id=>valid(gears,id)?.slot!=='body'),p.costume]:p.gear;
+function renamePlayer(p,name){migrate(p);const n=typeof name==='string'?name.trim().slice(0,20):'';if(!n||n===p.name||p.diamond<renamePrice)return false;p.diamond-=renamePrice;p.name=n;return true}
 function adoptPet(p,id){migrate(p);const pet=valid(pets,id);if(!pet||!placeOpen(p,'pets')||p.ownedPets.includes(id)||p.gold<pet.price)return false;p.gold-=pet.price;p.ownedPets.push(id);if(!p.activePet)p.activePet=id;return true;}
 function setPet(p,id){migrate(p);if(!p.ownedPets.includes(id))return false;p.activePet=p.activePet===id?null:id;return true;}
 function trainTalent(p,id){migrate(p);if(!valid(talents,id)||talentPoints(p)<1)return false;p.talents[id]++;return true;}
@@ -250,7 +275,7 @@ function migrate(p){
  const worn=cleanItems(p.weapon?[p.weapon,...(p.gear||[])]:p.gear,gears).filter(id=>!valid(weapons,id)||p.weapons[id]);delete p.weapon;
  p.ownedGear=[...new Set([...shopGears.filter(g=>g.price===0).map(g=>g.id),...cleanItems(p.ownedGear,shopGears),...weapons.filter(w=>p.weapons[w.id]).map(w=>w.id),...worn])];
  p.gear=gearSlots.map(x=>worn.find(id=>valid(gears,id).slot===x.id)).filter(Boolean);if(p.appearance)p.appearance=normalizeAppearance(p.appearance);fitGender(p);
- p.diamond=count(p.diamond);p.bossDay=p.bossDay&&typeof p.bossDay==='object'?p.bossDay:{};
+ p.diamond=count(p.diamond);p.orders=cleanOrders(p.orders);p.costumes=cleanItems(p.costumes,costumes());p.costume=p.costumes.includes(p.costume)?p.costume:null;p.bossDay=p.bossDay&&typeof p.bossDay==='object'?p.bossDay:{};
  p.allies=cleanItems(p.allies,allies).slice(0,allyLimit);p.exam=p.exam===true;p.daily=typeof p.daily==='string'?p.daily:'';p.uyo=count(p.uyo);p.farm=cleanFarm(p.farm);p.slots=Array.isArray(p.slots)&&p.slots.length===3?p.slots:[...trainSlots];p.sound=p.sound!==false;
  const old=p.talents||{};p.talents=Object.fromEntries(talents.map(t=>[t.id,Math.max(0,Math.floor(Number(old[t.id])||0))]));p.school=valid(schools,p.school)?p.school:null;return p;
 }
@@ -445,5 +470,5 @@ function act(p,b,key,rng=Math.random){
  cool();return true;
 }
 function buy(p,item){if(item==='potion'&&p.gold>=30){p.gold-=30;p.potions++;return true}if(item==='training'&&p.gold>=100&&p.boost<boostMax(p)){p.gold-=100;p.boost+=3;return true}return false}
-const api={appearancePrice,appearanceCost,changeAppearance,placeLevel,placeOpen,boostMax,jobs,jobsFor,setJob,fixBattle,jurus,jurusFor,beats,weakTo,matchup,burnTick,flowHeal,missionOpen,raceGender,pusakaPower,duelFor,canPusaka,races,types,typesFor,typePrice,setNation,changeType,weapons,weaponMax,weaponDamage,forgeCost,forge,setGear,equippedGear,gearSlots,gearText,shopGears,elementGuide,hairstyles,hairColors,skinColors,appearanceDefault,normalizeAppearance,setAppearance,newSeal,checkSeal,sealSize,sealTries,bosses,bossDone,foeMove,allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,elementLimit,ownedElements,elementOpen,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,elements,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
+const api={salesOpen,diamondPacks,createOrder,payOrder,cancelOrder,costumes,costumePrice,buyCostume,setCostume,shownGear,renamePrice,renamePlayer,appearancePrice,appearanceCost,changeAppearance,placeLevel,placeOpen,boostMax,jobs,jobsFor,setJob,fixBattle,jurus,jurusFor,beats,weakTo,matchup,burnTick,flowHeal,missionOpen,raceGender,pusakaPower,duelFor,canPusaka,races,types,typesFor,typePrice,setNation,changeType,weapons,weaponMax,weaponDamage,forgeCost,forge,setGear,equippedGear,gearSlots,gearText,shopGears,elementGuide,hairstyles,hairColors,skinColors,appearanceDefault,normalizeAppearance,setAppearance,newSeal,checkSeal,sealSize,sealTries,bosses,bossDone,foeMove,allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,elementLimit,ownedElements,elementOpen,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,elements,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
 })(typeof window!=='undefined'?window:globalThis);

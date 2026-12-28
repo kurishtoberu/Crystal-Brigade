@@ -178,4 +178,17 @@ n.diamond=G.appearancePrice;assert(G.changeAppearance(n,w,1));assert.equal(n.dia
 assert(G.changeAppearance(n,w,1));assert.equal(n.diamond,0);assert.equal(G.changeAppearance(n,w,2),false);assert.equal(n.look,1);
 const lama=G.migrate({name:'Lama',element:'api',look:0,level:4,xp:0,gold:7,potions:1,boost:0,completed:{}});assert.equal(lama.diamond,0);assert(G.changeAppearance(lama,w,1));assert.equal(G.changeAppearance(lama,G.appearanceDefault,0),false);
 assert.equal(G.migrate({...n,diamond:-5}).diamond,0);assert.equal(G.migrate({...n,diamond:30}).diamond,30)}
+// toko diamond: pesanan, pembayaran sekali, dan barang yang hanya mengubah tampilan
+{const n=G.create('Uji','api',0,G.appearanceDefault,'elyra','petarung'),k=G.diamondPacks[1];n.gold=99999;
+assert.equal(G.createOrder(n,'palsu'),null);const o=G.createOrder(n,k.id,1000);assert.equal(o.status,'menunggu');assert.deepEqual([o.diamond,o.price],[k.diamond+k.bonus,k.price]);assert.equal(n.diamond,0);
+assert.equal(G.createOrder(n,k.id),null);assert.equal(G.payOrder(n,o.id,o.price-1),false);assert.equal(G.payOrder(n,'lain',o.price),false);assert.equal(n.diamond,0);
+assert(G.payOrder(n,o.id,o.price));assert.equal(n.diamond,k.diamond+k.bonus);assert.equal(G.payOrder(n,o.id,o.price),false);assert.equal(n.diamond,k.diamond+k.bonus);assert.equal(G.cancelOrder(n,o.id),false);
+const c=G.createOrder(n,k.id);assert.notEqual(c.id,o.id);assert(G.cancelOrder(n,c.id));assert.equal(G.payOrder(n,c.id,c.price),false);
+n.diamond=0;assert.equal(G.buyCostume(n,'armor'),false);assert.equal(G.renamePlayer(n,'Baru'),false);assert.equal(n.name,'Uji');n.diamond=500;
+const st=()=>JSON.stringify([G.maxHP(n),G.maxCP(n),G.getBonus(n,'damage'),G.agility(n)]),before=st();
+assert.equal(G.setCostume(n,'armor'),false);assert(G.buyCostume(n,'armor'));assert.equal(n.diamond,500-G.costumePrice);assert.equal(G.buyCostume(n,'armor'),false);assert.equal(G.buyCostume(n,'blade'),false);assert.equal(st(),before);
+assert.deepEqual(G.shownGear(n),['armor']);n.gear=['blade','robe'];assert.deepEqual(G.shownGear(n).sort(),['armor','blade']);assert(G.setCostume(n,null));assert.deepEqual(G.shownGear(n),n.gear);
+const d=n.diamond;assert.equal(G.renamePlayer(n,'   '),false);assert.equal(G.renamePlayer(n,'Uji'),false);assert(G.renamePlayer(n,'  Nama Baru  '));assert.equal(n.name,'Nama Baru');assert.equal(n.diamond,d-G.renamePrice);
+G.setCostume(n,'armor');const s=G.migrate(JSON.parse(JSON.stringify(n)));assert.deepEqual([s.orders,s.costumes,s.costume],[n.orders,['armor'],'armor']);
+const x=G.migrate({...n,orders:[{id:'<b>',status:'lunas'},null,5],costumes:['palsu','blade'],costume:'vest'});assert.deepEqual([x.orders,x.costumes,x.costume],[[],[],null])}
 console.log('Semua tes lolos');

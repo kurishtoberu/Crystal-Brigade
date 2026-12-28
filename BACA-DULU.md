@@ -33,7 +33,8 @@ Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
 - `shopGears`: perlengkapan toko, satu aktif per `gearSlots`. Senjata toko dan senjata tempa memakai slot yang sama.
 - `hairstyles`, `hairColors`, `skinColors`: pilihan penampilan. `elementGuide`: teks panduan elemen.
 - `nationIcons`, `pusakaIcons` di `js/app.js`: ikon layar pilih bangsa. Warna tiap bangsa di `.race-<id>` pada `css/style.css`.
-- `appearancePrice`: harga ganti penampilan dalam diamond. Diamond hanya untuk penampilan. Pembelian dengan rupiah belum ada, dan butuh server.
+- `appearancePrice`: harga ganti penampilan dalam diamond. Diamond hanya untuk penampilan. 
+- `diamondPacks`: isi dan harga paket (masih contoh). `salesOpen`: pembuka penjualan, biarkan `false` sampai `payOrder` dijalankan server. `costumePrice`, `renamePrice`: harga kostum dan ganti nama.
 - `placeLevel`: level pembuka tiap tempat di peta. `boostMax`: batas Latihan daya per level.
 - `jobs`: job lanjutan setelah ujian, dua per tipe. Jurusnya di `jurus` dengan tanda `job`.
 - `races`, `types`, `typesFor`, `typePrice`: bangsa, tipe tempur, tipe yang boleh dipakai tiap bangsa, dan harga ganti tipe. `tone` mengganti warna kulit, `height` tinggi badan, `genders` wujud yang tersedia, `bare` badan utuh tanpa rambut.
