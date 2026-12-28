@@ -77,6 +77,10 @@ const shopGears=[
  {id:'bara',slot:'body',name:'Baju Bara',price:180,level:3,damage:2,hp:18,cp:0,color:'#c4763c'},
  {id:'salju',slot:'body',name:'Jubah Salju',price:230,level:4,damage:0,hp:26,cp:12,color:'#d5dcec'},
  {id:'armor',slot:'body',name:'Baju Zirah Aurora',price:290,level:6,damage:5,hp:65,cp:0,color:'#c8a9ed'},
+ // Zirah khas bangsa: hanya bisa dibeli bangsanya sendiri.
+ {id:'zirah-mekara',race:'mekara',slot:'body',name:'Rangka Benteng Mekara',price:650,level:9,damage:6,hp:100,cp:0,color:'#61b5ed'},
+ {id:'zirah-durgan',race:'durgan',slot:'body',name:'Zirah Tungku Durgan',price:650,level:9,damage:9,hp:82,cp:0,color:'#e0a04f'},
+ {id:'zirah-elyra',race:'elyra',slot:'body',name:'Zirah Cahaya Elyra',price:650,level:9,damage:7,hp:80,cp:20,color:'#8fd6a0'},
  {id:'scarf',slot:'back',name:'Selendang Embun',price:0,level:1,damage:0,hp:0,cp:5,color:'#83b7ce'},
  {id:'seal',slot:'back',name:'Segel Energi',price:170,level:3,damage:0,hp:0,cp:18,color:'#71b1ea'},
  {id:'wings',slot:'back',name:'Sayap Giok Astral',price:280,level:5,damage:3,hp:12,cp:30,color:'#80e6c2'},
@@ -175,7 +179,7 @@ function forge(p,id){migrate(p);const w=valid(weapons,id),c=w&&forgeCost(p,w);if
 const newSeal=(rng=Math.random)=>Array.from({length:sealSize},()=>Object.keys(elements)[Math.floor(rng()*5)]);
 // 'ok' tepat, 'near' ada tetapi salah posisi, 'no' tidak ada. Rune kembar hanya dihitung sebanyak aslinya.
 function checkSeal(code,guess){const left=code.filter((x,i)=>x!==guess[i]);return guess.map((x,i)=>{if(x===code[i])return 'ok';const k=left.indexOf(x);if(k<0)return 'no';left.splice(k,1);return 'near'})}
-function buyGear(p,id){migrate(p);const g=valid(shopGears,id);if(!g||p.ownedGear.includes(id)||p.gold<g.price||p.level<g.level)return false;p.gold-=g.price;p.ownedGear.push(id);if(!equippedGear(p,g.slot))p.gear.push(id);return true;}
+function buyGear(p,id){migrate(p);const g=valid(shopGears,id);if(!g||p.ownedGear.includes(id)||p.gold<g.price||p.level<g.level||(g.race&&g.race!==p.race))return false;p.gold-=g.price;p.ownedGear.push(id);if(!equippedGear(p,g.slot))p.gear.push(id);return true;}
 function setGear(p,id){migrate(p);const g=valid(gears,id);if(!g||!p.ownedGear.includes(id)||p.level<g.level)return false;if(p.gear.includes(id)){p.gear=p.gear.filter(x=>x!==id);}else{p.gear=p.gear.filter(x=>valid(gears,x)?.slot!==g.slot);p.gear.push(id);}return true;}
 const hairstyles=['Runcing Fajar','Poni Senja','Belah Tengah','Kuncir Tinggi','Bob Rembulan','Rambut Panjang','Sanggul Giok','Gelombang Awan','Undercut','Kuncir Samping'];
 const hairColors=[{name:'Hitam arang',hex:'#252631'},{name:'Cokelat gelap',hex:'#624434'},{name:'Cokelat tembaga',hex:'#a16b45'},{name:'Pirang emas',hex:'#e3bc64'},{name:'Perak',hex:'#c2c7dc'},{name:'Merah delima',hex:'#a13b43'},{name:'Ungu malam',hex:'#74528d'},{name:'Biru arktik',hex:'#447d9e'}];
@@ -209,7 +213,7 @@ function createOrder(p,packId,now=Date.now()){
 function payOrder(p,id,paid){migrate(p);const o=valid(p.orders,id);if(!o||o.status!=='menunggu'||paid!==o.price)return false;o.status='lunas';p.diamond+=o.diamond;return true}
 function cancelOrder(p,id){migrate(p);const o=valid(p.orders,id);if(!o||o.status!=='menunggu')return false;o.status='batal';return true}
 // Kostum hanya mengganti gambar baju. Kekuatan tetap dari baju yang dipasang.
-const costumes=()=>shopGears.filter(g=>g.slot==='body'&&g.price>0);
+const costumes=()=>shopGears.filter(g=>g.slot==='body'&&g.price>0&&!g.race);
 function buyCostume(p,id){migrate(p);if(!valid(costumes(),id)||p.costumes.includes(id)||p.diamond<costumePrice)return false;p.diamond-=costumePrice;p.costumes.push(id);p.costume=id;return true}
 function setCostume(p,id){migrate(p);if(id!==null&&!p.costumes.includes(id))return false;p.costume=id;return true}
 const shownGear=p=>p.costume?[...p.gear.filter(id=>valid(gears,id)?.slot!=='body'),p.costume]:p.gear;
@@ -326,7 +330,7 @@ const bosses=[
  {kind:'hunt',boss:true,id:'b1',weapon:'kunai',name:'Raja Kabut',rank:'B',level:3,enemy:'Raja Kabut',el:'air',type:'spirit',hp:770,atk:27,xp:170,gold:120,desc:'Roh kabut yang mengunci jurus.',pattern:[null,{name:'Kabut Beku',effect:'bind'},null,{name:'Cakar Kabut',effect:'heavy'}]},
  {kind:'hunt',boss:true,id:'b2',weapon:'palu',name:'Raksasa Batu Merah',rank:'A',level:5,enemy:'Raksasa Batu Merah',el:'api',type:'golem',hp:1130,atk:33,xp:280,gold:190,desc:'Lambat, tetapi bisa menambal tubuhnya.',pattern:[null,{name:'Retakan Tajam',effect:'bleed'},{name:'Hantaman Gunung',effect:'heavy'},null,{name:'Lapisan Batu',effect:'heal'}]},
  {kind:'hunt',boss:true,id:'b3',weapon:'kipas',name:'Topeng Badai',rank:'A',level:7,enemy:'Topeng Badai',el:'petir',type:'mask',hp:1340,atk:38,xp:390,gold:260,desc:'Cepat dan suka melumpuhkan.',pattern:[null,{name:'Sengatan Badai',effect:'stun'},null,{name:'Bilah Angin',effect:'bleed'},{name:'Mata Badai',effect:'heavy'}]},
- {kind:'hunt',boss:true,id:'b4',weapon:'tombak',name:'Ronin Senja',rank:'S',level:9,enemy:'Ronin Senja',type:'ninja',hp:1700,atk:43,xp:520,gold:340,desc:'Pendekar terkuat di perbatasan Astera.',pattern:[null,{name:'Api Malam',effect:'burn'},{name:'Kunci Bayangan',effect:'bind'},{name:'Tebasan Senja',effect:'heavy'},null,{name:'Napas Senja',effect:'heal'}]}
+ {kind:'hunt',boss:true,id:'b4',weapon:'tombak',name:'Pendekar Senja',rank:'S',level:9,enemy:'Pendekar Senja',type:'ninja',hp:1700,atk:43,xp:520,gold:340,desc:'Pendekar terkuat di perbatasan Astera.',pattern:[null,{name:'Api Malam',effect:'burn'},{name:'Kunci Bayangan',effect:'bind'},{name:'Tebasan Senja',effect:'heavy'},null,{name:'Napas Senja',effect:'heal'}]}
 ];
 const bossDone=(p,m,day=today())=>!!m.boss&&p.bossDay?.[m.id]===day;
 function bossLoot(p,m,rng){if(!m.boss)return null;const n=2+(rng()<.35?1:0);p.mats[m.weapon]=(p.mats[m.weapon]||0)+n;p.bossDay[m.id]=today();return '+'+n+' '+valid(weapons,m.weapon).mat}
@@ -374,8 +378,8 @@ function getWar(p,day=today(),rng=Math.random){
 // Prajurit bangsa lawan yang mengikuti level pemain.
 function warFoe(p,target){
  const w=p.war,l=p.level,race=valid(races,target);if(!w||!w.left||!race||target===p.race||!placeOpen(p,'arena'))return null;
- const kit={mekara:['golem','petir','Rentetan Baja','stun'],durgan:['golem','tanah','Hantaman Palu','bleed'],elyra:['mask','angin','Panah Cahaya','burn']}[target];
- return {kind:'arena',war:target,id:'war',name:'Perang Tambang',rank:'-',level:l,race:target,enemy:duelists[target],type:kit[0],el:kit[1],skill:{name:kit[2],effect:kit[3]},hp:200+l*105,atk:Math.round(24+l*4.2),xp:25+l*8,gold:20+l*10,desc:'Prajurit '+race.name+' di garis depan.'};
+ const kit={mekara:['golem','petir','Rentetan Baja','bleed'],durgan:['golem','tanah','Hantaman Palu','bleed'],elyra:['mask','angin','Panah Cahaya','burn']}[target];
+ return {kind:'arena',war:target,id:'war',name:'Perang Tambang',rank:'-',level:l,race:target,enemy:duelists[target],type:kit[0],el:kit[1],skill:{name:kit[2],effect:kit[3]},hp:200+l*105,atk:26+l*4,xp:25+l*8,gold:20+l*10,desc:'Prajurit '+race.name+' di garis depan.'};
 }
 function warResult(p,m,won){const s=p.war?.score;if(!m.war||!s)return;if(won){s[p.race]+=20;s[m.war]=Math.max(0,s[m.war]-10)}else s[m.war]+=10}
 const warLeads=p=>races.every(r=>r.id===p.race||p.war.score[p.race]>p.war.score[r.id]);

@@ -167,7 +167,7 @@ const gearRarity=g=>g.forge?'Tempaan':g.level>=5?'Langka':g.price?'Terampil':'Da
 function wardrobe(){
  const categories=[...G.gearSlots,{id:'pet',name:'Pendamping',icon:'♧'}],pet=G.pets.find(x=>x.id===p.activePet);
  const slots=categories.map(slot=>{let g=slot.id==='pet'?pet:G.equippedGear(p,slot.id);return '<button class="wardrobe-slot '+(gearFilter===slot.id?'selected':'')+'" data-gearfilter="'+slot.id+'" aria-pressed="'+(gearFilter===slot.id)+'"><span class="slot-art">'+(g?(slot.id==='pet'?'<span class="slot-pet">'+g.icon+'</span>':gearIcon(g)):'<span class="slot-empty">'+slot.icon+'</span>')+'</span><span><small>'+slot.name+'</small><strong>'+(g?g.name:'Kosong')+'</strong></span></button>'}).join('');
- const items=gearFilter==='pet'?G.pets.filter(g=>!gearOwnedOnly||p.ownedPets.includes(g.id)):G.gears.filter(g=>g.slot===gearFilter&&(!g.forge||p.weapons[g.id])&&(!gearOwnedOnly||p.ownedGear.includes(g.id)));
+ const items=gearFilter==='pet'?G.pets.filter(g=>!gearOwnedOnly||p.ownedPets.includes(g.id)):G.gears.filter(g=>g.slot===gearFilter&&(!g.race||g.race===p.race)&&(!g.forge||p.weapons[g.id])&&(!gearOwnedOnly||p.ownedGear.includes(g.id)));
  const cards=items.map(g=>{const isPet=gearFilter==='pet',owned=isPet?p.ownedPets.includes(g.id):p.ownedGear.includes(g.id),active=isPet?p.activePet===g.id:p.gear.includes(g.id),locked=!isPet&&p.level<g.level;let label,attr,disabled=false;
  if(active){label='Lepas';attr=isPet?'data-setpet':'data-setgear'}else if(owned){label=locked?'Lv. '+g.level+' diperlukan':'Pasang';attr=isPet?'data-setpet':'data-setgear';disabled=locked}else{const early=isPet&&!G.placeOpen(p,'pets');label=locked||early?'Terkunci Lv. '+(early?G.placeLevel.pets:g.level):'Beli · '+g.price+' gold';attr=isPet?'data-adoptpet':'data-buygear';disabled=locked||early||p.gold<g.price;}
  return '<article class="wardrobe-item '+(active?'equipped':'')+'"><div class="item-art-wrap">'+(isPet?'<div class="gear-thumb pet-thumb">'+g.icon+'</div>':gearIcon(g))+'<span class="gear-rarity">'+(isPet?'Pendamping':gearRarity(g))+'</span>'+(active?'<span class="gear-active">✓ Terpasang</span>':'')+'</div><h3>'+g.name+(g.forge?' +'+p.weapons[g.id]:'')+'</h3><p>'+(isPet?g.desc:G.gearText(p,g))+'</p><small>'+(isPet?'':('Lv. '+g.level+' · '))+(owned?'Dimiliki':g.price+' gold')+'</small><button class="'+(!active&&!disabled?'primary':'')+'" '+attr+'="'+g.id+'" '+(disabled?'disabled':'')+'>'+label+'</button></article>'
@@ -398,3 +398,9 @@ document.addEventListener('click',ev=>{
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!modal.hidden){if(scene)endScene();else closeModal()}});
 document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();if(p)navigate('village')});
 render();playEnding();
+// Layar digambar ulang setelah klik, jadi fokus keyboard dikembalikan ke tombol yang sama.
+document.addEventListener('click',ev=>{
+ const old=ev.target.closest('button');if(!old||old.isConnected||document.activeElement!==document.body)return;
+ const data=x=>JSON.stringify({...x.dataset});if(data(old)==='{}')return;
+ [...document.querySelectorAll('button')].find(x=>data(x)===data(old))?.focus({preventScroll:true});
+});

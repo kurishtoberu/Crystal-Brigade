@@ -36,6 +36,7 @@ Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
 - `appearancePrice`: harga ganti penampilan dalam diamond. Diamond hanya untuk penampilan. 
 - `diamondPacks`: isi dan harga paket (masih contoh). `salesOpen`: pembuka penjualan, biarkan `false` sampai `payOrder` dijalankan server. `costumePrice`, `renamePrice`: harga kostum dan ganti nama.
 - Perang Tambang: `warAttacks` (serangan per hari), `warBonusRate`, `warHours`, dan kekuatan lawan di `warFoe`.
+- Zirah bangsa: barang dengan `race` di `shopGears`. Gambarnya masih Zirah Aurora yang diwarnai (`standIn` di `js/appearance-art.js`).
 - `placeLevel`: level pembuka tiap tempat di peta. `boostMax`: batas Latihan daya per level.
 - `jobs`: job lanjutan setelah ujian, dua per tipe. Jurusnya di `jurus` dengan tanda `job`.
 - `races`, `types`, `typesFor`, `typePrice`: bangsa, tipe tempur, tipe yang boleh dipakai tiap bangsa, dan harga ganti tipe. `tone` mengganti warna kulit, `height` tinggi badan, `genders` wujud yang tersedia, `bare` badan utuh tanpa rambut.

@@ -234,3 +234,16 @@ Sekali sehari di layar Arena (level 5). Tiga bangsa berebut satu tambang kristal
 - Lawan mengikuti level pemain. Satu lawan satu, tanpa teman.
 - Setelah 5 serangan, hasil diambil. Poin tertinggi menang: gold, dan gold dari semua pertarungan +20% selama 24 jam. Kalah tetap mendapat sepertiga hadiah gold.
 - Bonusnya hanya gold, bukan kekuatan.
+- Kekuatan lawan: HP 200 + 105 per level, serangan 26 + 4 per level. Serangan khusus Mekara memberi luka, bukan lumpuh, karena lumpuh membuat beberapa build Elyra hampir selalu kalah.
+
+## 12. Tahap 4: zirah khas bangsa
+
+Satu zirah per bangsa, level 9, 650 gold, hanya bisa dibeli bangsanya sendiri. Tidak dijual dengan diamond dan tidak menjadi kostum.
+
+| Bangsa | Zirah | Serangan | HP | Energi |
+|---|---|---|---|---|
+| Mekara | Rangka Benteng Mekara | 6 | 100 | 0 |
+| Durgan | Zirah Tungku Durgan | 9 | 82 | 0 |
+| Elyra | Zirah Cahaya Elyra | 7 | 80 | 20 |
+
+Gambarnya sementara memakai Zirah Aurora yang diwarnai. Prompt gambar aslinya ada di `prompt-gambar.html`.

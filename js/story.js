@@ -194,7 +194,7 @@ const say={
  'Golem Hampa':'...tolong... hentikan... aku...','Penyihir Hampa':'Mari kita lihat apa yang tersisa darimu.',
  'Kepiting Besi':'KRAK! KRAK! Wilayahku!','Roh Daun':'Hihi! Tangkap aku kalau bisa!','Roh Batu Selatan':'Tidurku... terganggu.','Roh Badai':'Kau membawa payung?',
  'Penguji Pertama':'Tunjukkan dasar-dasarmu.','Roh Penguji':'Jaga kepalamu tetap dingin.','Batu Penguji':'Seberapa sabar kamu?','Ketua Penguji':'Sampai di sini saja kebanyakan orang.',
- 'Raja Kabut':'Di dalam kabut, semua jurus terlupakan.','Raksasa Batu Merah':'KECIL. RAPUH. HANCUR.','Topeng Badai':'Kedipkan mata, dan kau kalah.','Ronin Senja':'Matahari terbenam. Begitu juga kamu.',
+ 'Raja Kabut':'Di dalam kabut, semua jurus terlupakan.','Raksasa Batu Merah':'KECIL. RAPUH. HANCUR.','Topeng Badai':'Kedipkan mata, dan kau kalah.','Pendekar Senja':'Matahari terbenam. Begitu juga kamu.',
  'Vektor-7':'Peluang menangmu: sedang dihitung.','Brogan':'Kalau kalah, kamu yang traktir!','Selune':'Semoga cahaya mengampunimu.'
 };
 const names={mekara:'Mekara',durgan:'Durgan',elyra:'Elyra'};

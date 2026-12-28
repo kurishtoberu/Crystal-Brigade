@@ -204,4 +204,7 @@ n.warBonus=Date.now()+1e6;let b=G.begin(n,M('m1')),g1=n.gold;b.enemyHP=1;G.act(n
 n.warBonus=1;b=G.begin(n,M('m1'));g1=n.gold;b.enemyHP=1;G.act(n,b,'attack',mid);assert.equal(n.gold-g1,M('m1').gold);
 const k=N();const kw=G.getWar(k,D,mid);kw.left=0;const kr=G.claimWar(k);assert.equal(kr.won,false);assert(kr.gold>0&&kr.gold<r.gold);assert.equal(k.warBonus,0);assert.equal(G.getWar(k,'2026-1-2').left,5);
 const s=G.migrate(JSON.parse(JSON.stringify(n)));assert.deepEqual(s.war,n.war);for(const bad of [5,{day:D},{day:D,left:9,score:{}}])assert.equal(G.migrate({...N(),war:bad,warBonus:'x'}).war,null)}
+// zirah khas bangsa: satu per bangsa, hanya untuk bangsanya, bukan kostum
+{const own=G.shopGears.filter(g=>g.race);assert.deepEqual(own.map(g=>g.race).sort(),G.races.map(r=>r.id).sort());assert(own.every(g=>g.slot==='body'&&g.level===9));assert(!G.costumes().some(g=>g.race));
+const n=G.create('Uji','api',0,undefined,'durgan','petarung');n.gold=99999;n.level=8;assert.equal(G.buyGear(n,'zirah-durgan'),false);n.level=9;assert.equal(G.buyGear(n,'zirah-elyra'),false);assert(G.buyGear(n,'zirah-durgan'));assert(n.ownedGear.includes('zirah-durgan'))}
 console.log('Semua tes lolos');

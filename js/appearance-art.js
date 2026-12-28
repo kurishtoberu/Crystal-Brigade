@@ -2,7 +2,9 @@
    Semua lapisan memakai kanvas 1024x1024 yang sama, jadi tidak perlu digeser. */
 (function(root){
  const SIZE=1024,FIST=[781,257],NECK=300,VIEW={x:83,y:10,w:858,h:990};
- const looks=['safir','giok','amethyst'],outfits={robe:'jubah',vest:'rompi',armor:'zirah',rimba:'rimba',bara:'bara',salju:'salju'};
+ const looks=['safir','giok','amethyst'],outfits={robe:'jubah',vest:'rompi',armor:'zirah',rimba:'rimba',bara:'bara',salju:'salju','zirah-mekara':'zirah','zirah-durgan':'zirah','zirah-elyra':'zirah'};
+ // shortcut: zirah bangsa memakai gambar Zirah Aurora yang diwarnai, ganti di `outfits` dan hapus di sini saat gambar aslinya ada.
+ const standIn={'zirah-mekara':'#7fc4ff','zirah-durgan':'#ffb060','zirah-elyra':'#9dffb0'};
  // Titik genggam: bagian panjang senjata yang ada di bawah kepalan.
  const grip={kunai:.2,palu:.3,kipas:.13,tombak:.5,blade:.13,scepter:.5,wand:.5};
  const images=new Map(),tints=new Map();let pending=0;
@@ -24,7 +26,7 @@
   const d=canvas.dataset,q=(d.appearance||'').split(','),a=Game.normalizeAppearance({gender:q[0],hairStyle:+q[1],hairColor:+q[2],skinColor:+q[3]});
   const worn=Game.gears.filter(g=>(d.equip||'').split(',').includes(g.id)),weapon=worn.find(g=>g.slot==='weapon'),body=worn.find(g=>g.slot==='body');
   const outfit=body?outfits[body.id]:looks[d.look]||looks[0],gender=Game.raceGender(d.race,a.gender),skin='kulit-'+(d.race==='durgan'?'durgan':gender),hair='rambut-'+String(a.hairStyle+1).padStart(2,'0');
-  const race=Game.races.find(x=>x.id===d.race),tone=race?.tone||Game.skinColors[a.skinColor].hex,hairHex=Game.hairColors[a.hairColor].hex,wear='baju-'+(d.race==='durgan'?'durgan-':gender==='wanita'?'wanita-':'')+outfit,clothes=[[wear],...(outfit==='jubah'&&d.race!=='durgan'?[[wear+'-warna',tone]]:[])];
+  const race=Game.races.find(x=>x.id===d.race),tone=race?.tone||Game.skinColors[a.skinColor].hex,hairHex=Game.hairColors[a.hairColor].hex,wear='baju-'+(d.race==='durgan'?'durgan-':gender==='wanita'?'wanita-':'')+outfit,clothes=[[wear,standIn[body?.id]],...(outfit==='jubah'&&d.race!=='durgan'?[[wear+'-warna',tone]]:[])];
   const layers=race?.bare?[[race.id],...(body?clothes:[])]:[[skin],[skin+'-warna',tone],...clothes,...(d.race==='durgan'?[['janggut'],['janggut-warna',hairHex]]:[]),[hair,hairHex],...(d.race==='durgan'?[]:[['telinga-'+gender],['telinga-'+gender+'-warna',tone]])];
   const held=weapon&&image('senjata-'+weapon.id),all=[...layers.map(([n])=>image(n)),...(held?[held]:[])];
   if(!all.every(ready))return; // redraw() memanggil lagi setelah semua gambar siap
@@ -41,7 +43,7 @@
  }
  // Ikon toko untuk baju dan senjata, digambar pada kotak 100x100.
  function icon(c,g){const im=image(g.slot==='body'?'baju-'+(c.canvas.dataset.race==='durgan'?'durgan-':'')+outfits[g.id]:'senjata-'+g.id);if(!ready(im))return;
-  if(g.slot==='body'){c.drawImage(im,335,225,390,390,4,4,92,92);return}
+  if(g.slot==='body'){c.drawImage(standIn[g.id]?tint(im.src.match(/([^/]+)\.png/)[1],standIn[g.id]):im,335,225,390,390,4,4,92,92);return}
   const k=94/Math.max(im.naturalWidth,im.naturalHeight)*(im.naturalHeight>im.naturalWidth*2?1.2:.95);c.save();c.translate(50,50);c.rotate(.65);c.drawImage(im,-im.naturalWidth*k/2,-im.naturalHeight*k/2,im.naturalWidth*k,im.naturalHeight*k);c.restore()}
  root.AppearanceArt={paint,icon};
 })(window);
