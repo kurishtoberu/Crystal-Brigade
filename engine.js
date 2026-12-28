@@ -263,6 +263,8 @@ const canPotion=(p,b)=>p.potions>0&&(b.hp<maxHP(p)||hasStatus(b));
 const taiHP=p=>Math.round(maxHP(p)*.08);
 const canTai=(p,b)=>!b.done&&b.cp>=taiCost&&b.hp>taiHP(p)&&!scrollCooldown(b,'tai');
 const canGen=(p,b)=>!b.done&&p.level>=genLevel&&b.cp>=genCost&&!b.self?.bind&&!scrollCooldown(b,'gen');
+// Damage jurus pusaka: per tembakan untuk Mekara, sekali serang untuk Elyra.
+const pusakaPower=p=>p.race==='mekara'?15+4*p.level:p.race==='elyra'?55+10*p.level:0;
 const canPusaka=(p,b)=>!b.done&&!!p.race&&!b.pusaka?.used;
 const foeMove=b=>{const m=b.mission,n=b.foeTurns||0;return m.pattern?m.pattern[n%m.pattern.length]:m.skill&&(n+1)%3===0?m.skill:null};
 const foeReady=b=>!!foeMove(b);
@@ -284,7 +286,7 @@ function act(p,b,key,rng=Math.random){
  else if(key==='pusaka'){
   if(!canPusaka(p,b))return false;
   b.pusaka={used:true,left:p.race==='elyra'?0:3};label=valid(races,p.race).skill.name;
-  if(p.race==='elyra'){const n=55+10*p.level;hurt(n);log(label+' memberikan '+n+' damage.')}
+  if(p.race==='elyra'){const n=pusakaPower(p);hurt(n);log(label+' memberikan '+n+' damage.')}
   else log(p.race==='mekara'?label+' dipasang dan menembak 3 giliran.':label+' aktif: damage serangan berkurang 50% selama 3 giliran.');
  }
  else if(key==='gen'){if(!canGen(p,b))return false;b.cp-=genCost;b.scrollCooldowns.gen=6;foe.sleep=m.boss?1:2;log(m.enemy+' terjebak ilusi dan tertidur.');label='Kabut Mimpi'}
@@ -313,7 +315,7 @@ function act(p,b,key,rng=Math.random){
   else if(id==='rui'&&m.boss){if(b.turn%3===0)strike('Rui',14+p.level*3)}
   else if(id==='rui'&&b.turn%3===0&&b.enemyHP>0&&!foe.sleep){stun=true;log('Rui melumpuhkan lawan.')}
  }
- if(p.race==='mekara'&&b.pusaka?.left)strike('Meriam Baja',15+4*p.level);
+ if(p.race==='mekara'&&b.pusaka?.left){if(foe.sleep)log('Tembakan Meriam Baja hangus: lawan tertidur.');else strike('Meriam Baja',pusakaPower(p))}
  if(b.turn%3===0){
   if(p.activePet==='uyo')strike('Uyo',uyoDamage(p)*3);
   if(p.activePet==='fox'&&b.enemyHP>0&&!foe.sleep){strike('Rubah Senja',12);b.burn=2}
@@ -358,5 +360,5 @@ function act(p,b,key,rng=Math.random){
  cool();return true;
 }
 function buy(p,item){if(item==='potion'&&p.gold>=30){p.gold-=30;p.potions++;return true}if(item==='training'&&p.gold>=100&&p.boost<15){p.gold-=100;p.boost+=3;return true}return false}
-const api={duelFor,canPusaka,races,types,typesFor,typePrice,setNation,changeType,weapons,weaponMax,weaponDamage,forgeCost,forge,setGear,equippedGear,gearSlots,gearText,shopGears,elementGuide,hairstyles,hairColors,skinColors,appearanceDefault,normalizeAppearance,setAppearance,newSeal,checkSeal,sealSize,sealTries,bosses,bossDone,foeMove,allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,elementLimit,ownedElements,elementOpen,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,elements,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
+const api={pusakaPower,duelFor,canPusaka,races,types,typesFor,typePrice,setNation,changeType,weapons,weaponMax,weaponDamage,forgeCost,forge,setGear,equippedGear,gearSlots,gearText,shopGears,elementGuide,hairstyles,hairColors,skinColors,appearanceDefault,normalizeAppearance,setAppearance,newSeal,checkSeal,sealSize,sealTries,bosses,bossDone,foeMove,allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,elementLimit,ownedElements,elementOpen,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,elements,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
 })(typeof window!=='undefined'?window:globalThis);

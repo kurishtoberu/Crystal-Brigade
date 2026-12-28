@@ -96,7 +96,8 @@ const fight=(race,id,lv=1)=>{const h=nation(race,'penembak',lv);return [h,G.begi
 {const [k,b]=fight('mekara','m2');const hps=[];assert(G.canPusaka(k,b));assert(G.act(k,b,'pusaka',mid));hps.push(b.enemyHP);assert.equal(G.canPusaka(k,b),false);assert.equal(G.act(k,b,'pusaka',mid),false);
 for(let i=0;i<3;i++){G.act(k,b,'charge',mid);hps.push(b.enemyHP)}assert.deepEqual(hps,[131,112,93,93]);assert.equal(b.pusaka.left,0)}
 // tembakan ke lawan tertidur hangus
-{const [k,b]=fight('mekara','m2');b.foe.sleep=2;G.act(k,b,'pusaka',mid);assert.equal(b.enemyHP,150);assert.equal(b.pusaka.left,2)}
+{const [k,b]=fight('mekara','m2');b.foe.sleep=2;G.act(k,b,'pusaka',mid);assert.equal(b.enemyHP,150);assert.equal(b.pusaka.left,2);assert(b.logs.some(t=>t.includes('hangus')))}
+assert.deepEqual(['mekara','durgan','elyra'].map(r=>G.pusakaPower(nation(r,'petarung',3))),[27,0,85]);
 // Zirah Raksasa: separuh damage serangan selama 3 giliran, dikalikan dengan Bertahan
 {const [k,b]=fight('durgan','m1');const lost=key=>{const x=b.hp;G.act(k,b,key,mid);return x-b.hp};assert.deepEqual([lost('pusaka'),lost('guard'),lost('charge'),lost('potion')<=0],[8,3,5,true])}
 // luka tidak dikurangi zirah
