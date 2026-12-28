@@ -2,6 +2,31 @@
 const assert=require('node:assert'),G=require('./js/engine.js'),t=1e6;
 // CI hanya mengecek sintaks .js di folder utama, jadi berkas di js/ dicek di sini.
 const fs=require('node:fs');for(const f of fs.readdirSync(__dirname+'/js'))new(require('node:vm').Script)(fs.readFileSync(__dirname+'/js/'+f,'utf8'),{filename:'js/'+f});
+{
+ const hero=G.create('Status','api',0);
+ assert.equal(G.statPoints(hero),0);
+ assert.equal(G.raiseStat(hero,'str'),false);
+ assert.equal(G.gainXP(hero,G.threshold(1)+G.threshold(2)),2);
+ assert.equal(G.statPoints(hero),6);
+ const hp=G.maxHP(hero),atk=G.getBonus(hero,'damage'),cp=G.maxCP(hero),dodge=G.dodgeRate(hero);
+ for(const key of ['str','dex','int'])assert(G.raiseStat(hero,key));
+ assert.equal(G.maxHP(hero),hp+5);
+ assert.equal(G.getBonus(hero,'damage'),atk+1);
+ assert.equal(G.maxCP(hero),cp+5);
+ assert(Math.abs(G.dodgeRate(hero)-dodge-.005)<1e-9);
+ assert.equal(G.raiseStat(hero,'gold'),false);
+ const saved=G.migrate(JSON.parse(JSON.stringify(hero)));
+ assert.deepStrictEqual(saved.stats,{str:1,dex:1,int:1});
+ assert.equal(G.statPoints(saved),3);
+ for(let i=0;i<3;i++)assert(G.raiseStat(saved,'int'));
+ assert(!G.raiseStat(saved,'dex'));
+ delete hero.stats;
+ assert.equal(G.statPoints(G.migrate(hero)),6);
+ hero.level=30;
+ hero.stats.dex=62;
+ assert.equal(G.dodgeRate(hero),.35);
+ assert(!G.raiseStat(hero,'dex'));
+}
 const p=G.create('Uji','api',0);p.farm.plots=[null,null,null,null,null,null];p.farm.bag=[0,0,0];p.gold=100;
 // tanam, siram, panen, racik
 assert(G.tapPlot(p,0,t).ok);assert.equal(p.gold,96);assert.equal(G.plotPhase(p.farm.plots[0],t+19),'grow');

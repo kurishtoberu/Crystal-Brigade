@@ -294,6 +294,15 @@ body:has(#arena:not([hidden])) #toast{display:none!important}
 .diamond-pill{padding:5px 12px;border:1px solid #4f9fc4;border-radius:7px;background:#1d3a48;color:#9fe0ff;font-weight:bold;font-size:14px}#rename{width:100%;padding:10px;font-size:16px}
 .war{padding:16px;border:1px solid #7b6a48;border-radius:9px;background:#22323a}.war h2{margin-top:0}.war .meter{margin:8px 0}.war .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}.war .primary{padding:10px 15px}
 
+.attributes{text-align:left;margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.attributes h2{font-size:18px;color:var(--gold)}
+.attributes>div{display:grid;grid-template-columns:1fr 44px 44px;align-items:center;gap:4px 8px;padding:8px 0;border-top:1px solid var(--line)}
+.attributes span{grid-column:1/-1;font-size:14px}
+.attributes em{color:var(--green);font-style:normal}
+.attributes>div button{font-size:22px;padding:0}
+.attributes footer{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0}
+.attributes footer button{flex:auto;padding:5px 9px;font-size:14px}
+
 /* Arena pertarungan */
 .duel.battle{display:flex;flex-direction:column;justify-content:flex-end;min-height:0;border:2px solid #82603a;background-image:linear-gradient(transparent 34%,#20120740 56%,#140c07bd),url('../img/latar/latar-tempur.jpg');padding:62px 2% 12px}
 .duel .turn{position:absolute;top:12px;left:50%;transform:translateX(-50%);border:1px solid #d3aa67;border-radius:30px;background:#271902dc;white-space:nowrap}
