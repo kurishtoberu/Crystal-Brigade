@@ -5,16 +5,17 @@ Jalankan dari folder utama: python art/buat-karakter.py
   rambut-<nn>.png    rambut abu-abu, diwarnai di game
   baju-<nama>-warna.png masker kulit kaki, hanya untuk baju bersandal
   senjata-<id>.png   senjata tegak, dipotong rapat
+  telinga-<gender>   telinga runcing Elyra (+ -warna), digambar di atas rambut
   mekara.png         badan robot utuh
   kulit-durgan, janggut (+ -warna)  kepala, lengan, dan janggut dwarf
-  kulit-ramping, baju-wanita-<nama>  badan wanita dan bajunya, dari art/wanita-baju-*-asli.jpeg
+  baju-wanita-<nama> baju untuk badan wanita, dari art/wanita-baju-*-asli.jpeg
 Semua gambar sumber harus sepose dengan badan-dasar-asli.jpeg."""
 import glob
 import os
 import re
 from collections import deque
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 S, OUT = 1024, "img/karakter/"
 os.makedirs(OUT, exist_ok=True)
@@ -83,7 +84,6 @@ def is_skin(a):
 
 
 base = key("art/badan-dasar-asli.jpeg", S)
-woman = key("art/kepala-wanita-asli.jpeg", S)
 head = np.zeros((S, S), bool)
 head[100:262, 430:610] = True          # kepala sampai dagu, termasuk mata
 
@@ -121,23 +121,38 @@ def cut_outfit(name, o, base, area):
         light = np.clip(o[..., :3] @ [.299, .587, .114] / 212 * 255, 0, 255)
         save("baju-" + name + "-warna", np.dstack([light] * 3 + [soft(close(feet, 3)) * o[..., 3]]))
 
-def cut_skin(name, src, area):
+def cut_skin(name, src, area, part="kulit-"):
     layer = src.copy()
-    layer[..., 3] *= soft(area | (head & (src[..., 3] > 0)), 1)
-    save("kulit-" + name, layer)
+    layer[..., 3] *= soft(area | (head & (src[..., 3] > 0)), 1) if part == "kulit-" else soft(area, 0, .7)
+    save(part + name, layer)
     light = np.clip(src[..., :3] @ [.299, .587, .114] / 212 * 255, 0, 255)
     tone = soft(close(is_skin(src) & (layer[..., 3] > 0), 3)) * layer[..., 3]
-    save(f"kulit-{name}-warna", np.dstack([light] * 3 + [tone]))
+    save(f"{part}{name}-warna", np.dstack([light] * 3 + [tone]))
 
 area = skin_area(base)
 for f in sorted(glob.glob("art/baju-*-asli.jpeg")):
     cut_outfit(re.search(r"baju-(\w+)-", f)[1], key(f, S), base, area)
-cut_skin("pria", base, area)
-cut_skin("wanita", np.where(head[..., None], woman, base), area)  # dipakai sampai semua baju wanita ada
-
 slim = key("art/badan-wanita-asli.jpeg", S)
 slim_area = skin_area(slim)
-cut_skin("ramping", slim, slim_area)
+
+# Elyra: kepala bertelinga runcing. Telinga juga jadi lapisan sendiri supaya tidak tertutup rambut.
+EARS = {"pria": [(438, 169), (443, 168), (461, 175), (480, 183), (490, 187), (497, 196), (497, 226), (488, 226), (480, 220), (470, 208), (460, 197), (450, 186), (439, 173)],
+        "wanita": [(426, 162), (432, 162), (460, 174), (480, 183), (490, 189), (493, 196), (491, 216), (492, 225), (483, 224), (470, 214), (455, 199), (440, 182), (427, 166)]}
+
+
+def elf(gender, body):
+    src = key(f"art/elyra-telinga-{gender}-asli.jpeg", S)
+    im = Image.new("1", (S, S))
+    ImageDraw.Draw(im).polygon(EARS[gender], fill=1)
+    ear = np.asarray(im)
+    cut_skin(gender, src, ear, "telinga-")
+    return np.where((head | ear)[..., None], src, body), ear
+
+
+man, ear = elf("pria", base)
+cut_skin("pria", man, area | ear)
+girl, ear = elf("wanita", slim)
+cut_skin("wanita", girl, slim_area | ear)
 for f in sorted(glob.glob("art/wanita-baju-*-asli.jpeg")):
     cut_outfit("wanita-" + re.search(r"baju-(\w+)-", f)[1], key(f, S), slim, slim_area)
 
@@ -196,3 +211,7 @@ for i, name in enumerate(size):
     row, col = divmod(i, 3)
     weapon(sheet[row * H // 2:(row + 1) * H // 2, col * W // 3:(col + 1) * W // 3], name, size[name])
 weapon(key("art/senjata-2-asli.jpeg"), "wand", 470)
+
+# Latar pertarungan dan minigame. mini.js memotong latar tempur memakai ukuran ini.
+for name in ("tempur", "kota"):
+    Image.open(f"art/latar-{name}-asli.jpeg").convert("RGB").resize((1672, 941), Image.LANCZOS).save(f"img/latar-{name}.jpg", quality=86, optimize=True)

@@ -136,7 +136,7 @@ Pemain lama:  Bangsa dan Tipe (sekali) -> lanjut ke tempat terakhir
 - **Durgan:** tinggi 66%. Kepala tetap ukuran penuh, sedangkan badan dan kaki dipendekkan bersama baju dan senjata. Kaki tetap menapak di tanah.
 - **Mekara:** badan robot utuh, tanpa rambut dan tanpa baju bawaan. Baju yang dibeli tetap terpasang di atasnya.
 - **Wujud (keputusan pemilik 2026-12-28):** hanya Elyra yang bisa pria atau wanita. Mekara dan Durgan satu wujud.
-- **Badan wanita Elyra** dipakai per baju. Baju yang belum punya versi wanita memakai gambar lama.
+- **Elyra** punya badan pria dan wanita, masing-masing dengan 9 baju dan telinga runcing yang digambar di atas rambut.
 - **Elyra:** memakai gambar karakter yang sekarang apa adanya, dengan warna kulit alami. Ini badan resmi Elyra; di Tahap 2 hanya ditambah telinga runcing. (Keputusan pemilik 2026-12-28.)
 - Mekara tidak punya pilihan penampilan. Durgan dan Elyra bisa memilih rambut, warna kulit, dan pakaian awal; janggut Durgan mengikuti warna rambut.
 

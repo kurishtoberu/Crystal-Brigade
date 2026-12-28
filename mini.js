@@ -30,7 +30,7 @@ const fill=(b,c)=>{g.fillStyle=c;g.fillRect(b.l-60,b.t-60,b.r-b.l+120,b.b-b.t+12
 
 /* ---------- gambar ---------- */
 const PIC={};
-for(const[k,src]of Object.entries({uyo:'img/uyo.png',lari:'img/uyo-lari1.png',lempar:'img/uyo-lempar.png',lompat:'img/uyo-lompat.png',kaget:'img/uyo-kaget.png',sedih:'img/uyo-sedih.png',es0:'img/es-stroberi.png',es1:'img/es-mint.png',cabai:'img/cabai.png',lampion:'img/lampion.png',sarang:'img/sarang.png',jendela:'img/jendela.png',dinding:'img/dinding.jpg',kura:'img/kura.png',monyet:'img/monyet.png',ayam:'img/ayam.png',durian:'img/durian.png',kecap:'img/kecap.png',sandal:'img/sandal.png',drum:'img/joget.png',desa:'village.png',hutan:'battle.png'})){const i=PIC[k]=new Image();i.src=src}
+for(const[k,src]of Object.entries({uyo:'img/uyo.png',lari:'img/uyo-lari1.png',lempar:'img/uyo-lempar.png',lompat:'img/uyo-lompat.png',kaget:'img/uyo-kaget.png',sedih:'img/uyo-sedih.png',es0:'img/es-stroberi.png',es1:'img/es-mint.png',cabai:'img/cabai.png',lampion:'img/lampion.png',sarang:'img/sarang.png',jendela:'img/jendela.png',dinding:'img/dinding.jpg',kura:'img/kura.png',monyet:'img/monyet.png',ayam:'img/ayam.png',durian:'img/durian.png',kecap:'img/kecap.png',sandal:'img/sandal.png',drum:'img/joget.png',desa:'img/latar-kota.jpg',hutan:'img/latar-tempur.jpg'})){const i=PIC[k]=new Image();i.src=src}
 const TINT={};
 // Salinan berwarna dibuat sekali lalu dipakai ulang
 function tinted(k,filter){const i=PIC[k];if(!filter||!i.naturalWidth)return i;const id=k+filter;if(!TINT[id]){const c=TINT[id]=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.filter=filter;x.drawImage(i,0,0)}return TINT[id]}
