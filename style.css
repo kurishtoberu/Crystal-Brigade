@@ -247,3 +247,9 @@ body:has(#arena:not([hidden])) #toast{display:none!important}
 .battle .fighter.menang{transform-origin:50% 95%;animation:menang .55s ease-out 2 both}
 @keyframes tumbang{0%{rotate:0deg;translate:0 0;scale:1;opacity:1;filter:none}35%{rotate:0deg;translate:0 3%;scale:1.03 .93;opacity:1}85%{translate:0 -6%;opacity:.9}}
 @keyframes menang{0%,100%{translate:0 0;scale:1}20%{scale:1.04 .94}55%{translate:0 -20px;scale:.97 1.04}}
+/* Pilih bangsa dan tipe tempur. */
+.nation-select{padding:0;overflow:hidden}.nation-body{padding:18px}.race-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.type-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.race-card,.type-card{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:12px;text-align:center;white-space:normal;background:linear-gradient(160deg,#243e43,#1b2e35);border:1px solid #65817a;color:#e3e8e2}
+.race-card.selected,.type-card.selected{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.race-card canvas{width:auto;height:210px;max-width:100%;object-fit:contain}.race-text{display:flex;flex-direction:column;gap:6px;min-width:0}.race-card strong,.type-card strong{font-size:20px;color:var(--gold)}.race-card b{color:var(--green)}.race-card small,.type-card span{font-size:14px;color:#bcd0cd}
+@media(max-width:700px){.nation-body{padding:12px}.race-grid{grid-template-columns:1fr}.race-card{flex-direction:row;text-align:left}.race-card canvas{height:130px;width:112px;flex:none}}
