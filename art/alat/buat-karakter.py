@@ -6,7 +6,7 @@ Jalankan dari folder utama: python art/alat/buat-karakter.py
   baju-<nama>-warna.png masker kulit kaki, hanya untuk baju bersandal
   senjata-<id>.png   senjata tegak, dipotong rapat
   telinga-<gender>   telinga runcing Elyra (+ -warna), digambar di atas rambut
-  mekara.png         badan robot utuh
+  mekara.png         badan robot utuh; baju-mekara-<nama>.png badan utuh berzirah
   kulit-durgan, janggut (+ -warna), baju-durgan-<nama>  badan, janggut, dan baju dwarf
   baju-wanita-<nama> baju untuk badan wanita, dari art/karakter/wanita-baju-*-asli.jpeg
 Semua gambar sumber harus sepose dengan badan-dasar-asli.jpeg."""
@@ -105,15 +105,20 @@ def cut_outfit(name, o, base, area):
     diff = np.abs(o[..., :3] - base[..., :3]).max(2) * (o[..., 3] / 255) + np.abs(o[..., 3] - base[..., 3])
     smooth = np.asarray(Image.fromarray(np.clip(diff, 0, 255).astype("uint8")).filter(ImageFilter.MedianFilter(5)))
     # Syal krem mirip kulit terangnya, tetapi jauh kurang jenuh.
-    pale = np.abs(sat(o) - sat(base)) > 22
+    ivory = name.endswith("bangsa")     # pelat gading zirah bangsa sangat mirip kulit
+    pale = np.abs(sat(o) - sat(base)) > (12 if ivory else 22)
     both = is_skin(o) & is_skin(base)   # bayangan di tepi lengan baju boleh berbeda lebih banyak
-    hole = close(area & (smooth < np.where(both, 80, 34)) & ~pale, 5) & area
+    hole = close(area & (smooth < np.where(both, 45 if ivory else 80, 34)) & ~pale, 5) & area
     for p in pieces(hole):             # bintik kecil di syal bukan kulit
         if len(p[0]) < 700:
             hole[tuple(p)] = False
     out = o.copy()
     out[..., 3] *= 1 - soft(hole)
     out[:225][head[:225] & (smooth[:225] < 60)] = 0  # di bawah 225 sudah masuk leher dan syal
+    if ivory:         # sisa tepi kepalan yang terpisah dari zirah
+        for p in pieces(out[..., 3] > 0):
+            if len(p[0]) < 3000:
+                out[tuple(p)] = 0
     save("baju-" + name, out)
     if name in ("jubah", "wanita-jubah"):  # hanya baju bersandal
         feet = is_skin(o) & (sat(o) > 48)
@@ -157,6 +162,14 @@ for f in sorted(glob.glob("art/karakter/wanita-baju-*-asli.jpeg")):
     cut_outfit("wanita-" + re.search(r"baju-(\w+)-", f)[1], key(f, S), slim, slim_area)
 
 save("mekara", key("art/karakter/mekara-pria-asli.jpeg", S))
+for f in sorted(glob.glob("art/karakter/mekara-baju-*-asli.jpeg")):  # badan utuh, menggantikan mekara.png
+    o = key(f, S)
+    o[..., 3] = np.where(o[..., 3] < 20, 0, o[..., 3])  # kabut tipis sisa latar
+    if "-bara-" in f:  # uap di atas knalpot bercampur latar hijau, dibuang
+        steam = np.zeros((S, S), bool)
+        steam[190:275, 300:356] = steam[190:252, 586:634] = True
+        o[steam & (o[..., 1] > .72 * o[..., 0]) & ((sat(o) > 30) | (o[..., 3] < 200))] = 0
+    save("baju-mekara-" + re.search(r"baju-(\w+)-", f)[1], o)
 dwarf = key("art/karakter/durgan-kekar-asli.jpeg", S)
 dwarf_area = skin_area(dwarf)
 cut_skin("durgan", dwarf, dwarf_area)
@@ -217,5 +230,5 @@ for i, name in enumerate(size):
 weapon(key("art/karakter/senjata-2-asli.jpeg"), "wand", 470)
 
 # Latar pertarungan dan minigame. mini.js memotong latar tempur memakai ukuran ini.
-for name in ("tempur", "kota"):
+for name in ("tempur", "kota", "hutan", "kuil", "puncak", "gua", "lahar", "perang"):
     Image.open(f"art/latar/latar-{name}-asli.jpeg").convert("RGB").resize((1672, 941), Image.LANCZOS).save(f"img/latar/latar-{name}.jpg", quality=86, optimize=True)
