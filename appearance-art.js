@@ -18,18 +18,20 @@
   const d=canvas.dataset,q=(d.appearance||'').split(','),a=Game.normalizeAppearance({gender:q[0],hairStyle:+q[1],hairColor:+q[2],skinColor:+q[3]});
   const worn=Game.gears.filter(g=>(d.equip||'').split(',').includes(g.id)),weapon=worn.find(g=>g.slot==='weapon'),body=worn.find(g=>g.slot==='body');
   const outfit=body?outfits[body.id]:looks[d.look]||looks[0],skin='kulit-'+a.gender,hair='rambut-'+String(a.hairStyle+1).padStart(2,'0');
-  const tone=Game.skinColors[a.skinColor].hex,layers=[[skin],[skin+'-warna',tone],['baju-'+outfit],...(outfit==='jubah'?[['baju-jubah-warna',tone]]:[]),[hair,Game.hairColors[a.hairColor].hex]];
+  const race=Game.races.find(x=>x.id===d.race),tone=race?.tone||Game.skinColors[a.skinColor].hex,layers=[[skin],[skin+'-warna',tone],['baju-'+outfit],...(outfit==='jubah'?[['baju-jubah-warna',tone]]:[]),[hair,Game.hairColors[a.hairColor].hex]];
   const held=weapon&&image('senjata-'+weapon.id),all=[...layers.map(([n])=>image(n)),...(held?[held]:[])];
   if(!all.every(ready))return; // redraw() memanggil lagi setelah semua gambar siap
   const c=canvas.getContext('2d'),W=canvas.width,H=canvas.height,scale=Math.min(W/VIEW.w,H/VIEW.h);
   c.clearRect(0,0,W,H);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  // Bangsa pendek: seluruh gambar dimampatkan ke arah tanah, jadi perlengkapan ikut.
+  c.save();c.translate(0,H*.965*(1-(race?.height||1)));c.scale(1,race?.height||1);
   c.save();c.translate(W/2,H*.965);c.scale(1,.2);const shadow=c.createRadialGradient(0,0,0,0,0,W*.38);shadow.addColorStop(0,'#0b172176');shadow.addColorStop(1,'#0b172100');c.fillStyle=shadow;c.beginPath();c.arc(0,0,W*.38,0,Math.PI*2);c.fill();c.restore();
   root.GearArt.layer(canvas,'back');
   c.save();c.scale(scale,scale);c.translate(-VIEW.x,-VIEW.y);
   // Senjata di belakang kepalan, jadi jari terlihat menggenggam gagangnya.
   if(held){c.save();c.translate(...FIST);c.rotate(.14);c.drawImage(held,-held.naturalWidth/2,-held.naturalHeight*(1-grip[weapon.id]));c.restore()}
   for(const [name,hex] of layers)c.drawImage(hex?tint(name,hex):image(name),0,0,SIZE,SIZE);
-  c.restore();root.GearArt.layer(canvas,'front');
+  c.restore();root.GearArt.layer(canvas,'front');c.restore();
  }
  // Ikon toko untuk baju dan senjata, digambar pada kotak 100x100.
  function icon(c,g){const im=image(g.slot==='body'?'baju-'+outfits[g.id]:'senjata-'+g.id);if(!ready(im))return;

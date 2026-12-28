@@ -3,7 +3,7 @@ const G=Game, $=s=>document.querySelector(s), main=$('#main'), side=$('#sidebar'
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let animating=false;
 G.pets.forEach(x=>x.icon=FarmArt.pets[x.id]);
-let p=null,b=null,page='village',draft={name:'',element:null,look:0,appearance:{...G.appearanceDefault}},toastTimer,scrollFilter='all',gearFilter='weapon',gearOwnedOnly=false;
+let p=null,b=null,page='village',draft={name:'',element:null,look:0,race:null,type:null,appearance:{...G.appearanceDefault}},toastTimer,scrollFilter='all',gearFilter='weapon',gearOwnedOnly=false;
 try{const data=JSON.parse(localStorage.getItem(KEY));if(data?.p&&G.elements[data.p.element]&&data.p.level>=1){p=G.migrate(data.p);Mini.sound=p.sound;b=data.b||null;if(b)page='battle'}}catch{}
 if(!p){try{const pending=JSON.parse(localStorage.getItem(DRAFT_KEY));if(pending?.draft&&typeof pending.draft.name==='string'&&pending.draft.name.trim()){const q=pending.draft;draft={name:q.name.slice(0,20),element:Object.hasOwn(G.elements,q.element)?q.element:null,look:[0,1,2].includes(q.look)?q.look:0,appearance:G.normalizeAppearance(q.appearance)};page=pending.stage==='element'?'element':'village';}}catch{}}
 function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({draft,stage:page==='element'?'element':'appearance'}))}catch{}}
@@ -12,7 +12,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({p,b}));$('#saveStat
 function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2700)}
 function meter(n,v,max,color){return '<div class="meter"><div class="labels"><span>'+n+'</span><span>'+v+' / '+max+'</span></div><div class="bar" role="progressbar" aria-label="'+n+'" aria-valuenow="'+v+'" aria-valuemax="'+max+'"><i style="width:'+Math.max(0,Math.min(100,v/max*100))+'%;background:'+color+'"></i></div></div>'}
 const plainLook=look=>({...G.appearanceDefault,hairColor:[0,1,4][look]||0});
-const cv=(look,element,type='',cls='',a=p?.appearance||plainLook(look),w=type?260:520,h=type?300:600)=>'<canvas class="'+cls+'" data-look="'+look+'" data-element="'+element+'" data-type="'+type+'" data-appearance="'+(!type&&a?[a.gender,a.hairStyle,a.hairColor,a.skinColor].join(','):'')+'" data-equip="'+(!type&&p&&page!=='appearance'?p.gear.join(','):'')+'" width="'+w+'" height="'+h+'" aria-label="Karakter ninja"></canvas>';
+const cv=(look,element,type='',cls='',a=p?.appearance||plainLook(look),w=type?260:520,h=type?300:600,race=p?.race||draft.race||'',gear=p&&page!=='appearance'?p.gear:[])=>'<canvas class="'+cls+'" data-look="'+look+'" data-element="'+element+'" data-type="'+type+'" data-appearance="'+(!type&&a?[a.gender,a.hairStyle,a.hairColor,a.skinColor].join(','):'')+'" data-race="'+(type?'':race)+'" data-equip="'+(type?'':gear.join(','))+'" width="'+w+'" height="'+h+'" aria-label="Karakter ninja"></canvas>';
 function sprite(canvas){
  if(window.SpriteArt?.paint(canvas))return;
  const c=canvas.getContext('2d'),i=+canvas.dataset.look||0,type=canvas.dataset.type,element=G.elements[canvas.dataset.element]||G.elements.api,accent=type?'#a38c63':element.color;
@@ -237,7 +237,7 @@ document.addEventListener('click',ev=>{
  if('sound'in d&&p){p.sound=!p.sound;Mini.sound=p.sound;save();btn.textContent='Suara minigame: '+(p.sound?'nyala':'mati');return}
  if('close'in d){closeModal();return}
  if('reset'in d){showModal('Hapus progres?','Semua level, gold, dan misi akan dihapus secara permanen dari browser ini.','<button data-confirmreset>Ya, hapus</button><button class="primary" data-close>Batal</button>');return}
- if('confirmreset'in d){p=null;b=null;draft={name:'',element:null,look:0,appearance:{...G.appearanceDefault}};page='village';try{localStorage.removeItem(KEY)}catch{}clearDraft();closeModal();render();return}
+ if('confirmreset'in d){p=null;b=null;draft={name:'',element:null,look:0,race:null,type:null,appearance:{...G.appearanceDefault}};page='village';try{localStorage.removeItem(KEY)}catch{}clearDraft();closeModal();render();return}
  if('retreat'in d){p.losses++;b=null;page=d.retreat;closeModal();save();render();return}
  if('lookpick'in d){draft.look=+d.lookpick;creation();draw();return}
  if(!p&&page==='element'){

@@ -94,7 +94,7 @@ const schools=[
 const races=[
  {id:'mekara',name:'Mekara',desc:'Manusia mesin yang percaya pada baja. Tidak mengenal sihir.',hp:30,damage:0,cp:0,tone:'#8fa3b3',height:1,skill:{name:'Meriam Baja',desc:'Menembak otomatis 3 giliran.'}},
  {id:'durgan',name:'Durgan',desc:'Bangsa cebol, ahli tambang dan pembuat mesin.',hp:0,damage:3,cp:0,tone:null,height:.78,skill:{name:'Zirah Raksasa',desc:'Damage serangan lawan berkurang 50% selama 3 giliran.'}},
- {id:'elyra',name:'Elyra',desc:'Bangsa tinggi bertelinga runcing, pemuja cahaya.',hp:0,damage:0,cp:15,tone:'#c9d4ee',height:1,skill:{name:'Roh Fajar',desc:'Memanggil roh untuk satu serangan besar.'}}
+ {id:'elyra',name:'Elyra',desc:'Bangsa tinggi bertelinga runcing, pemuja cahaya.',hp:0,damage:0,cp:15,tone:null,height:1,skill:{name:'Roh Fajar',desc:'Memanggil roh untuk satu serangan besar.'}}
 ];
 const types=[
  {id:'petarung',name:'Petarung',desc:'+6 HP per level · Pukulan Beruntun +25%'},

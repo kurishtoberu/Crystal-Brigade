@@ -135,8 +135,8 @@ Pemain lama:  Bangsa dan Tipe (sekali) -> lanjut ke tempat terakhir
 
 - **Durgan:** seluruh karakter, termasuk baju, topi, dan senjata, dipendekkan menjadi sekitar 78% tinggi dengan lebar tetap. Kaki tetap menapak di tanah.
 - **Mekara:** kulit memakai satu warna baja.
-- **Elyra:** kulit memakai satu warna pucat kebiruan.
-- Pilihan warna kulit disembunyikan untuk Mekara dan Elyra. Pilihan rambut dan gender tetap ada untuk semua bangsa.
+- **Elyra:** memakai gambar karakter yang sekarang apa adanya, dengan warna kulit alami. Ini badan resmi Elyra; di Tahap 2 hanya ditambah telinga runcing. (Keputusan pemilik 2026-12-28.)
+- Pilihan warna kulit disembunyikan untuk Mekara. Pilihan rambut dan gender tetap ada untuk semua bangsa.
 
 ### 4.6 Duel antarbangsa
 
