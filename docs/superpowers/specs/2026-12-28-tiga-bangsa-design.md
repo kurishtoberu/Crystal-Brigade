@@ -186,3 +186,18 @@ Dicoba di browser: pemain baru untuk tiga bangsa, pemain lama, satu duel per ban
 ## 7. Diserahkan ke pembuat
 
 Susunan kode, letak tombol jurus pusaka, warna aksen tiap bangsa, kalimat deskripsi, nama lawan duel, dan pilihan efek animasi yang sudah ada.
+
+## 8. Tahap 1b: job lanjutan
+
+Terbuka setelah lulus Ujian Kenaikan Pangkat, dipilih di Markas. Pilihan pertama gratis, ganti job 150 gold. Ganti tipe menghapus job. Angkanya masih boleh disesuaikan.
+
+| Tipe | Job | Kelebihan tetap | Jurus job |
+|---|---|---|---|
+| Petarung | Pendobrak | +8 daya serangan | Palu Runtuh (berdarah) |
+| Petarung | Perisai | +40 HP, damage serangan lawan -10% | Dinding Baja (bertahan) |
+| Penembak | Juru Bidik | +8% kritis | Tembakan Inti (peluang lumpuh) |
+| Penembak | Pengintai | +8% menghindar | Langkah Senyap (menghindar) |
+| Pemusat | Penyihir Perang | semua jurus +10% lagi | Badai Hampa (membakar) |
+| Pemusat | Tabib Cahaya | pulih 4% HP tiap giliran | Cahaya Penyembuh (memulihkan) |
+
+Mekara tidak punya Pemusat, jadi hanya bisa memilih empat job pertama.

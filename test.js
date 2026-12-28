@@ -152,4 +152,18 @@ assert.equal(G.ownedElements(q).size,1)}
 const n=G.migrate({name:'Lama',element:'air',look:0,level:8,xp:0,gold:500,potions:0,boost:0,completed:{}});assert(G.setNation(n,'elyra','pemusat'));assert.deepEqual(n.equipped,['j-air-8','j-pemusat-7','j-air-6','j-pemusat-5']);
 assert.equal(G.buyScroll(n,'j-petarung-2'),false);assert.equal(n.gold,500);
 const o={mission:{...M('m4')}},fresh=G.create('Uji','api',0);assert.equal(G.fixBattle(fresh,o).first,true);assert.equal(G.fixBattle({...fresh,completed:{m4:1}},{mission:{...M('m4')}}).first,false);assert.equal(G.fixBattle(fresh,null),null)}
+// job lanjutan: setelah ujian, sesuai tipe, pertama gratis, dan hilang saat ganti tipe
+{const J=(type,race='elyra')=>{const h=G.create('Uji','api',0,undefined,race,type);h.level=8;h.gold=400;h.activePet=null;h.exam=true;h.completed={m1:1};return G.migrate(h)};
+assert.equal(G.jobs.length,6);for(const t of G.types)assert.equal(G.jobsFor({type:t.id}).length,2);
+const a=J('petarung');a.exam=false;assert.equal(G.setJob(a,'perisai'),false);a.exam=true;assert.equal(G.setJob(a,'tabib'),false);
+const hp=G.maxHP(a);assert(G.setJob(a,'perisai'));assert.equal(a.gold,400);assert.equal(G.maxHP(a),hp+40);assert(a.learned.includes('j-perisai'));assert.equal(G.setJob(a,'perisai'),false);
+assert(G.setJob(a,'pendobrak'));assert.equal(a.gold,250);assert(!a.learned.includes('j-perisai')&&a.learned.includes('j-pendobrak'));assert.equal(G.maxHP(a),hp);
+assert.equal(G.migrate(JSON.parse(JSON.stringify(a))).job,'pendobrak');assert(G.changeType(a,'penembak'));assert.equal(a.job,null);assert(!a.learned.includes('j-pendobrak'));
+const poor=J('penembak');G.setJob(poor,'bidik');poor.gold=149;assert.equal(G.setJob(poor,'intai'),false);
+const c=J('penembak'),c0=G.critRate(c),d0=G.dodgeRate(c);G.setJob(c,'bidik');assert(Math.abs(G.critRate(c)-c0-.08)<1e-9);G.setJob(c,'intai');assert(Math.abs(G.dodgeRate(c)-d0-.08)<1e-9);assert.equal(G.critRate(c),c0);
+const loss=job=>{const h=J('petarung');if(job)G.setJob(h,job);const b=G.begin(h,M('m1'));b.enemyHP=b.mission.hp=9999;b.mission.atk=100;const x=b.hp;G.act(h,b,'charge',()=>.5);return x-b.hp};assert(loss('perisai')<loss());
+const heal=J('pemusat');G.setJob(heal,'tabib');const b=G.begin(heal,M('m1'));b.enemyHP=b.mission.hp=9999;b.mission.atk=1;b.hp=100;G.act(heal,b,'charge',()=>.5);assert(b.hp>100);
+const pow=job=>{const h=J('pemusat');if(job)G.setJob(h,job);const b=G.begin(h,M('m1'));b.enemyHP=b.mission.hp=9999;G.act(h,b,'skill0',()=>.5);return b.lastTurn.damage};assert(pow('perang')>pow());
+for(const j of G.jobs){const h=J(j.type);G.setJob(h,j.id);h.equipped=['j-'+j.id];const b=G.begin(h,M('m1'));b.enemyHP=b.mission.hp=9999;assert(G.act(h,b,'scroll:j-'+j.id,()=>.5));assert(b.lastTurn.damage>0)}
+for(const old of [{job:'palsu'},{job:'bidik'}])assert.equal(G.migrate({...J('petarung'),...old}).job,null)}
 console.log('Semua tes lolos');

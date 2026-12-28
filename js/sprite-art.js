@@ -5,11 +5,16 @@
  // Satu berkas per bos: img/musuh/bos-<id>.png. Bos yang tidak ada di sini memakai gambar lawan biasa.
  const bosses={b1:new Image(),b2:new Image(),b3:new Image(),b4:new Image()};
  // Gambar tiap lawan: img/musuh/<nilai>.png, dimuat saat pertama dibutuhkan. Lawan tanpa gambar memakai gambar lama sesuai tipenya.
- const names={'Roh Bambu':'monster-roh-bambu','Prajurit Pengembara':'monster-pengembara','Roh Lentera':'monster-roh-lentera','Penjaga Kuil':'monster-penjaga-kuil','Penjaga Topeng':'monster-penjaga-topeng','Pengawal Puncak':'monster-pengawal-puncak','Roh Gunung':'monster-roh-puncak','Roh Daun':'monster-roh-daun','Roh Batu Selatan':'monster-roh-batu','Roh Badai':'monster-roh-badai','Cacing Tambang':'monster-cacing-tambang','Laba-laba Kristal':'monster-laba-kristal','Ratu Laba Kristal':'monster-laba-kristal','Kepiting Besi':'monster-kepiting-besi'};
+ const names={'Roh Bambu':'monster-roh-bambu','Prajurit Pengembara':'monster-pengembara','Roh Lentera':'monster-roh-lentera','Penjaga Kuil':'monster-penjaga-kuil','Penjaga Topeng':'monster-penjaga-topeng','Pengawal Puncak':'monster-pengawal-puncak','Roh Gunung':'monster-roh-puncak','Roh Daun':'monster-roh-daun','Roh Batu Selatan':'monster-roh-batu','Roh Badai':'monster-roh-badai','Cacing Tambang':'monster-cacing-tambang','Laba-laba Kristal':'monster-laba-kristal','Ratu Laba Kristal':'monster-laba-kristal','Kepiting Besi':'monster-kepiting-besi',
+  // Sementara: gambar lain dengan warna berbeda (`berkas~filter`). Ganti dengan nama berkasnya sendiri kalau gambarnya sudah ada.
+  'Penyelundup':'monster-pengembara~hue-rotate(-25deg) brightness(.75)','Kelelawar Gua':'monster-roh-badai~hue-rotate(50deg) saturate(.7)','Drone Penjaga':'monster-roh-lentera~hue-rotate(-20deg) saturate(1.3)','Robot Rongsok':'monster-kepiting-besi~hue-rotate(25deg) brightness(1.15)',
+  'Serigala Debu':'monster-roh-batu~hue-rotate(25deg) saturate(.6)','Kadal Lahar':'monster-roh-batu~brightness(.7) saturate(1.5)','Golem Kristal':'monster-roh-batu~hue-rotate(170deg)','Kumbang Tanduk':'monster-pengawal-puncak~sepia(1) saturate(1.8) brightness(.8)',
+  'Burung Bangkai':'monster-roh-badai~hue-rotate(130deg)','Ubur-ubur Langit':'monster-roh-puncak~hue-rotate(110deg) saturate(1.5)','Golem Hampa':'monster-penjaga-kuil~hue-rotate(90deg) brightness(.65)',
+  'Mesin Purba':'monster-penjaga-kuil~sepia(1) saturate(2) brightness(.8)','Raja Lahar':'bos-b2','Penguji Pertama':'monster-pengembara~hue-rotate(170deg)','Roh Penguji':'monster-roh-lentera','Batu Penguji':'monster-penjaga-kuil','Ketua Penguji':'monster-penjaga-topeng~hue-rotate(150deg)'};
  const loaded={};
  function monster(file){
   if(!Object.values(names).includes(file))return null;
-  if(!loaded[file]){const im=loaded[file]=new Image();im.onload=()=>document.querySelectorAll('canvas[data-type="'+file+'"]').forEach(paint);im.src='img/musuh/'+file+'.png'}
+  if(!loaded[file]){const im=loaded[file]=new Image();im.onload=()=>document.querySelectorAll('canvas[data-type="'+file+'"]').forEach(paint);im.src='img/musuh/'+file.split('~')[0]+'.png'}
   return loaded[file];
  }
  const regions={
@@ -38,7 +43,7 @@
   c.fillStyle=shadow;c.beginPath();c.arc(0,0,Math.min(W*.4,dw*.5),0,Math.PI*2);c.fill();c.restore();
   c.save();c.translate(x,y);c.scale(scale,scale);c.translate(-sx,-sy);
   if(region.clip){c.beginPath();region.clip.forEach(([px,py],j)=>j?c.lineTo(px,py):c.moveTo(px,py));c.closePath();c.clip();}
-  c.drawImage(im,0,0);c.restore();
+  c.filter=type.split('~')[1]||'none';c.drawImage(im,0,0);c.restore();
   canvas.classList.add('sprite-art');return true;
  }
  enemies.onload=()=>document.querySelectorAll('canvas[data-type]').forEach(paint);enemies.src='img/musuh/enemy-sprites.png';
