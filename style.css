@@ -248,11 +248,28 @@ body:has(#arena:not([hidden])) #toast{display:none!important}
 @keyframes tumbang{0%{rotate:0deg;translate:0 0;scale:1;opacity:1;filter:none}35%{rotate:0deg;translate:0 3%;scale:1.03 .93;opacity:1}85%{translate:0 -6%;opacity:.9}}
 @keyframes menang{0%,100%{translate:0 0;scale:1}20%{scale:1.04 .94}55%{translate:0 -20px;scale:.97 1.04}}
 /* Pilih bangsa dan tipe tempur. */
-.nation-select{padding:0;overflow:hidden}.nation-body{padding:18px}.race-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.type-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-.race-card,.type-card{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:12px;text-align:center;white-space:normal;background:linear-gradient(160deg,#243e43,#1b2e35);border:1px solid #65817a;color:#e3e8e2}
-.race-card.selected,.type-card.selected{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
-.race-card canvas{width:auto;height:210px;max-width:100%;object-fit:contain}.race-text{display:flex;flex-direction:column;gap:6px;min-width:0}.race-card strong,.type-card strong{font-size:20px;color:var(--gold)}.race-card b{color:var(--green)}.race-card small,.type-card span{font-size:14px;color:#bcd0cd}
-@media(max-width:700px){.nation-body{padding:12px}.race-grid{grid-template-columns:1fr}.race-card{flex-direction:row;text-align:left}.race-card canvas{height:130px;width:112px;flex:none}}
+.nation-select{padding:0;overflow:hidden;background:linear-gradient(180deg,#101b2433 0,#101b24d9 330px,#101b24 540px),url('img/latar-tempur.jpg') center -110px/max(100%,1140px) auto no-repeat #101b24}
+.nation-head{padding:26px 22px 14px;text-shadow:0 2px 6px #000c}.nation-head h1{margin:4px 0 8px;font:700 clamp(28px,4vw,40px) Georgia;color:#f7dba4}.nation-head p{margin:0;color:#e3e8e2}.nation-steps{height:4px;max-width:340px;margin-bottom:10px;border-radius:2px;background:linear-gradient(90deg,var(--gold) 33.3%,#ffffff38 0)}
+.nation-body{padding:18px}.nation-body h2{display:flex;align-items:center;gap:14px;margin:24px 0 12px}.nation-body h2:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.ico{width:28px;height:28px;flex:none}
+.race-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.type-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.race-mekara{--c:#86cfe4;--bg:#12303b}.race-durgan{--c:#dc9d5c;--bg:#38260f}.race-elyra{--c:#c39cf0;--bg:#2a1f45}
+.race-card,.type-card{--line:var(--c);position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:20px 16px;text-align:center;white-space:normal;border:1px solid var(--line);border-radius:6px;color:#e9ede7}
+.nation-select .race-card,.nation-select .race-card.selected{background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--c) 34%,transparent),transparent 62%),linear-gradient(160deg,var(--bg),#111c25)!important}
+.type-card{--c:#6f8fa3}.nation-select .type-card{background:linear-gradient(160deg,#22384a,#17252f)}
+/* Bingkai: garis dalam tipis dan siku di empat sudut. */
+.race-card:before,.type-card:before{content:'';position:absolute;inset:5px;pointer-events:none;border:1px solid color-mix(in srgb,var(--line) 35%,transparent);border-radius:3px}
+.race-card:after,.type-card:after{content:'';position:absolute;inset:-2px;pointer-events:none;--h:linear-gradient(var(--line),var(--line));background:var(--h) 0 0/26px 4px,var(--h) 0 0/4px 26px,var(--h) 100% 0/26px 4px,var(--h) 100% 0/4px 26px,var(--h) 0 100%/26px 4px,var(--h) 0 100%/4px 26px,var(--h) 100% 100%/26px 4px,var(--h) 100% 100%/4px 26px;background-repeat:no-repeat}
+.race-card.selected,.type-card.selected{--line:#ffd27a;box-shadow:0 0 22px #ffbe5073}.nation-select .type-card.selected{background:linear-gradient(160deg,#4d3c1e,#241d14)!important}
+.race-name{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--c)}.race-name strong{font:bold 25px Georgia;letter-spacing:1.5px;text-transform:uppercase}
+.race-mark{display:flex;align-items:center;justify-content:center;width:100%;height:26px;background:linear-gradient(90deg,transparent,var(--line),transparent) center/80% 1px no-repeat}.race-mark em{padding:3px 16px;font:bold 13px Arial;letter-spacing:1px;text-transform:uppercase;color:#2b1d08;background:#ffd27a;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
+.race-card canvas{width:auto;height:270px;max-width:100%;object-fit:contain}.race-text{display:flex;flex:1;flex-direction:column;align-items:center;gap:12px;min-width:0;width:100%}
+.race-bonus{margin-top:auto;padding:6px 18px;font-size:18px;color:var(--c);background:color-mix(in srgb,var(--c) 20%,#0e1820);border-block:1px solid var(--c);border-radius:12px;box-shadow:0 0 12px color-mix(in srgb,var(--c) 35%,transparent)}
+.race-skill{display:flex;align-items:center;gap:12px;width:100%;min-height:74px;padding-top:12px;border-top:1px solid #ffffff24;text-align:left}.race-skill .ico{width:42px;height:42px;padding:8px;color:var(--c);border:1px solid var(--c);border-radius:50%}.race-skill b,.race-skill small{display:block}.race-skill small,.type-card span{font-size:14px;color:#c6d4d3}
+.type-card .ico{width:38px;height:38px;color:var(--gold)}.type-card strong{font-size:20px;color:var(--gold)}
+.nation-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 14px;font-weight:bold;color:#f1eee2;background:#0e1820;border:1px solid #4d6675;border-radius:6px}.nation-pick .ico{width:22px;height:22px;color:var(--gold)}.nation-pick i{color:#7f959f}
+.nation-select .primary:not(:disabled){font-size:18px;border:1px solid #fff0c4;box-shadow:0 0 18px #ffbe5080,inset 0 1px 0 #fff6dc}
+@media(max-width:700px){.nation-head{padding:18px 14px 10px}.nation-body{padding:12px}.race-grid{grid-template-columns:1fr;gap:14px}.race-card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 12px;padding:16px 14px}.race-card canvas{grid-column:1;grid-row:1/4;align-self:center;width:112px;height:130px}.race-name{justify-content:flex-start}.race-name strong{font-size:21px}.race-mark{justify-content:flex-start;background-position:left;height:22px}.race-text{align-items:flex-start;text-align:left;gap:8px}.race-skill .ico{width:34px;height:34px;padding:6px}}
 /* Suasana hidup di atas peta diam. Hanya transform dan opacity yang bergerak. */
 .map-life{position:absolute;inset:0;overflow:hidden;pointer-events:none}.map-life>i{position:absolute;border-radius:50%}
 .map-life .smoke{width:3%;aspect-ratio:1;margin:-3% 0 0 -1.5%;background:radial-gradient(#6d7480b0,#6d748000 70%);animation:map-smoke 5s linear infinite}
