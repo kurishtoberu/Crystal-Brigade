@@ -195,9 +195,9 @@ body:has(#arena:not([hidden])) #toast{display:none!important}
 .creator-preview{display:flex;flex-direction:column;gap:12px;min-width:0}
 .creator-scene{position:relative;isolation:isolate;overflow:hidden;min-height:460px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(0deg,#14282c90,#163039aa),url('../img/latar/peta-kota.jpg') center/cover;border:1px solid #8c8262;border-radius:10px}
 .creator-halo{position:absolute;top:7%;left:12%;right:12%;bottom:13%;border:1px solid #e9d7aa44;border-radius:46% 46% 0 0;background:radial-gradient(ellipse at 50% 45%,#d4dfb64d,#203a4177 68%);z-index:-1}
-.creator-avatar{display:grid;place-items:center;width:100%;min-height:375px;padding:10px 0 36px}
+.creator-avatar{display:grid;place-items:center;width:100%;flex:1;min-height:375px;padding:10px 0}
 .creator-sprite{width:min(100%,360px);height:auto;aspect-ratio:260/300;filter:drop-shadow(0 9px 6px #101b25a0)}
-.creator-caption{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:13px;background:#182d34e8;border-top:1px solid #bd9c7050}.creator-caption strong{display:block;font-size:23px;color:#f4e9d3;overflow-wrap:anywhere}.creator-caption span{display:block;font-size:14px;margin-top:4px}
+.creator-caption{width:100%;text-align:center;padding:13px;background:#182d34e8;border-top:1px solid #bd9c7050}.creator-caption strong{display:block;font-size:23px;color:#f4e9d3;overflow-wrap:anywhere}.creator-caption span{display:block;font-size:14px;margin-top:4px}
 .random-appearance{min-height:46px;border-color:#93865f;color:#f0d4a4;background:#314745;font-weight:700}
 .creator-controls{display:flex;flex-direction:column;gap:14px;min-width:0}.appearance-field{display:flex;flex-direction:column;gap:8px;min-width:0}
 .appearance-field>label,.appearance-label{font-size:15px;font-weight:700;color:#e7e3d2;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -210,7 +210,7 @@ body:has(#arena:not([hidden])) #toast{display:none!important}
 .color-swatches .swatch{display:grid;place-items:center;aspect-ratio:1;min-height:32px;min-width:0;padding:0;background:var(--swatch);border:2px solid #192931;border-radius:6px;outline:1px solid #718080;color:white;text-shadow:0 1px 5px #000,0 0 3px #000;font-size:20px;font-weight:700}.color-swatches .swatch.selected{outline:2px solid #f7ca75;border-color:#f9e4b0;box-shadow:0 0 12px #e4c87844}
 .creator-elements{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.creator-elements .el{padding:7px 3px;min-height:48px;font-size:12px}.creator-elements .el b{font-size:19px}.creator-controls .elementDesc{font-size:13px;color:#b4c3c6;margin:0}
 .creator-submit{min-height:46px;font-size:16px;font-weight:750;margin-top:4px}.profile-head-actions{display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:760px){.creator-layout{grid-template-columns:1fr;gap:15px;padding:14px}.creator-header{padding:13px 15px}.creator-scene{min-height:300px}.creator-avatar{min-height:260px;padding:5px 0 38px}.creator-sprite{width:245px}.creator-controls{gap:14px}.color-swatches .swatch{min-height:35px;max-height:49px}.profile-head-actions{width:100%}.profile-head-actions button{flex:1}}
+@media(max-width:760px){.creator-layout{grid-template-columns:1fr;gap:15px;padding:14px}.creator-header{padding:13px 15px}.creator-scene{min-height:300px}.creator-avatar{min-height:260px;padding:5px 0}.creator-sprite{width:245px}.creator-controls{gap:14px}.color-swatches .swatch{min-height:35px;max-height:49px}.profile-head-actions{width:100%}.profile-head-actions button{flex:1}}
 @media(max-width:380px){.color-swatches{grid-template-columns:repeat(4,1fr)}.color-swatches .swatch{aspect-ratio:1.6}.creator-elements{grid-template-columns:repeat(5,minmax(0,1fr))}}
 /* Always show the actual chosen palette color, including the selected swatch. */
 .color-swatches .swatch,.color-swatches .swatch.selected,.color-swatches .swatch:hover{background:var(--swatch)!important}

@@ -171,4 +171,11 @@ for(const old of [{job:'palsu'},{job:'bidik'}])assert.equal(G.migrate({...J('pet
 assert.deepEqual(open(1).sort(),['academy','hq','missions','shop']);for(let l=2;l<=5;l++)assert(open(l).length>open(l-1).length);assert.equal(open(5).length,11);assert(G.placeOpen(n,'profile')&&!G.placeOpen(n,'arena'));
 assert(G.buy(n,'training'));assert.equal(G.buy(n,'training'),false);n.level=5;while(G.buy(n,'training'));assert.equal(n.boost,15);
 const s=G.create('Uji','api',0);s.gold=999;assert.equal(G.adoptPet(s,'fox'),false);assert.equal(G.hireAlly(s,'sena'),false);assert.equal(s.gold,999);s.level=4;assert(G.adoptPet(s,'fox')&&G.hireAlly(s,'sena'))}
+// ganti penampilan: pertama gratis, berikutnya memakai diamond, dan diamond tidak didapat dari bermain
+{const w={gender:'pria',hairStyle:2,hairColor:3,skinColor:4},n=G.create('Uji','api',0,G.appearanceDefault,'durgan','petarung');assert.equal(n.diamond,0);n.gold=99999;
+assert.equal(G.changeAppearance(n,w,1),false);assert.equal(n.appearance.hairColor,0);assert.equal(n.gold,99999);
+n.diamond=G.appearancePrice;assert(G.changeAppearance(n,w,1));assert.equal(n.diamond,0);assert.deepEqual([n.appearance.hairColor,n.look],[3,1]);
+assert(G.changeAppearance(n,w,1));assert.equal(n.diamond,0);assert.equal(G.changeAppearance(n,w,2),false);assert.equal(n.look,1);
+const lama=G.migrate({name:'Lama',element:'api',look:0,level:4,xp:0,gold:7,potions:1,boost:0,completed:{}});assert.equal(lama.diamond,0);assert(G.changeAppearance(lama,w,1));assert.equal(G.changeAppearance(lama,G.appearanceDefault,0),false);
+assert.equal(G.migrate({...n,diamond:-5}).diamond,0);assert.equal(G.migrate({...n,diamond:30}).diamond,30)}
 console.log('Semua tes lolos');
