@@ -163,7 +163,7 @@ Pemain lama:  Bangsa dan Tipe (sekali) -> lanjut ke tempat terakhir
 - Peta diganti menjadi satu kota tambang netral di planet lain untuk semua bangsa. Petanya diam dengan suasana hidup (asap, lampu, kristal, pesawat), dan letak 11 gedung tetap. Peta lama dipakai sampai gambarnya ada.
 - Karakter yang berjalan di peta dan kota per bangsa menyusul di tahap lain.
 - Gambar lawan bergaya ninja tetap dipakai sampai ada penggantinya.
-- Yang **tidak** diganti: nama repo, kunci simpanan `shinobi-legacy-v01`, serta semua id item, senjata, bos, misi, dan tipe lawan.
+- Nama repo menjadi `Crystal-Brigade`. Yang **tidak** diganti: kunci simpanan `shinobi-legacy-v01`, serta semua id item, senjata, bos, misi, dan tipe lawan.
 
 ## 5. Batasan
 

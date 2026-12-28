@@ -1,6 +1,6 @@
 # Crystal Brigade v0.9
 
-Subjudul: Perang Tiga Bangsa. Nama lama: Shinobi Legacy. Nama repo dan kunci simpanan tidak ikut diganti.
+Subjudul: Perang Tiga Bangsa. Nama lama: Shinobi Legacy. Kunci simpanan `shinobi-legacy-v01` tidak diganti supaya progres lama tetap terbuka.
 
 Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
 
