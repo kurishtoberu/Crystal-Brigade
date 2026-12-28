@@ -3,6 +3,8 @@
 (function(root){
  const SIZE=1024,FIST=[781,257],VIEW={x:83,y:10,w:858,h:990};
  const looks=['safir','giok','amethyst'],outfits={robe:'jubah',vest:'rompi',armor:'zirah',rimba:'rimba',bara:'bara',salju:'salju'};
+ // Baju yang sudah punya versi badan wanita (img/karakter/baju-wanita-<nama>.png). Yang lain memakai versi lama.
+ const slimOutfits=['safir'];
  // Titik genggam: bagian panjang senjata yang ada di bawah kepalan.
  const grip={kunai:.2,palu:.3,kipas:.13,tombak:.5,blade:.13,scepter:.5,wand:.5};
  const images=new Map(),tints=new Map();let pending=0;
@@ -13,12 +15,13 @@
  function tint(name,hex){const key=name+hex;let cn=tints.get(key);if(cn)return cn;const im=image(name);
   cn=document.createElement('canvas');cn.width=cn.height=SIZE;const c=cn.getContext('2d');
   c.fillStyle=hex;c.fillRect(0,0,SIZE,SIZE);c.globalCompositeOperation='multiply';c.drawImage(im,0,0);c.globalCompositeOperation='destination-in';c.drawImage(im,0,0);
-  if(tints.size>=6)tints.delete(tints.keys().next().value);tints.set(key,cn);return cn}
+  if(tints.size>=10)tints.delete(tints.keys().next().value);tints.set(key,cn);return cn}
  function paint(canvas){
   const d=canvas.dataset,q=(d.appearance||'').split(','),a=Game.normalizeAppearance({gender:q[0],hairStyle:+q[1],hairColor:+q[2],skinColor:+q[3]});
   const worn=Game.gears.filter(g=>(d.equip||'').split(',').includes(g.id)),weapon=worn.find(g=>g.slot==='weapon'),body=worn.find(g=>g.slot==='body');
-  const outfit=body?outfits[body.id]:looks[d.look]||looks[0],skin='kulit-'+a.gender,hair='rambut-'+String(a.hairStyle+1).padStart(2,'0');
-  const race=Game.races.find(x=>x.id===d.race),tone=race?.tone||Game.skinColors[a.skinColor].hex,layers=[[skin],[skin+'-warna',tone],['baju-'+outfit],...(outfit==='jubah'?[['baju-jubah-warna',tone]]:[]),[hair,Game.hairColors[a.hairColor].hex]];
+  const outfit=body?outfits[body.id]:looks[d.look]||looks[0],gender=Game.raceGender(d.race,a.gender),slim=gender==='wanita'&&slimOutfits.includes(outfit),skin='kulit-'+(d.race==='durgan'?'durgan':slim?'ramping':gender),hair='rambut-'+String(a.hairStyle+1).padStart(2,'0');
+  const race=Game.races.find(x=>x.id===d.race),tone=race?.tone||Game.skinColors[a.skinColor].hex,hairHex=Game.hairColors[a.hairColor].hex,wear='baju-'+(slim?'wanita-':'')+outfit,clothes=[[wear],...(outfit==='jubah'?[[wear+'-warna',tone]]:[])];
+  const layers=race?.bare?[[race.id],...(body?clothes:[])]:[[skin],[skin+'-warna',tone],...clothes,...(d.race==='durgan'?[['janggut'],['janggut-warna',hairHex]]:[]),[hair,hairHex]];
   const held=weapon&&image('senjata-'+weapon.id),all=[...layers.map(([n])=>image(n)),...(held?[held]:[])];
   if(!all.every(ready))return; // redraw() memanggil lagi setelah semua gambar siap
   const c=canvas.getContext('2d'),W=canvas.width,H=canvas.height,scale=Math.min(W/VIEW.w,H/VIEW.h);

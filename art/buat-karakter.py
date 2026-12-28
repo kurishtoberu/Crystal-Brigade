@@ -5,6 +5,9 @@ Jalankan dari folder utama: python art/buat-karakter.py
   rambut-<nn>.png    rambut abu-abu, diwarnai di game
   baju-<nama>-warna.png masker kulit kaki, hanya untuk baju bersandal
   senjata-<id>.png   senjata tegak, dipotong rapat
+  mekara.png         badan robot utuh
+  kulit-durgan, janggut (+ -warna)  kepala, lengan, dan janggut dwarf
+  kulit-ramping, baju-wanita-<nama>  badan wanita dan bajunya, dari art/wanita-baju-*-asli.jpeg
 Semua gambar sumber harus sepose dengan badan-dasar-asli.jpeg."""
 import glob
 import os
@@ -81,21 +84,24 @@ def is_skin(a):
 
 base = key("art/badan-dasar-asli.jpeg", S)
 woman = key("art/kepala-wanita-asli.jpeg", S)
-# Area kulit pada badan dasar: potongan kulit besar, ditambah garis tepinya.
-area = np.zeros((S, S), bool)
-raw = is_skin(base)
-raw[560:, 330:] = False
-raw[620:] = False
-for p in pieces(close(raw, 5)):
-    if len(p[0]) > 300:
-        area[tuple(p)] = True
 head = np.zeros((S, S), bool)
 head[100:262, 430:610] = True          # kepala sampai dagu, termasuk mata
-area |= head & (base[..., 3] > 0)
-area = np.asarray(Image.fromarray((area * 255).astype("uint8")).filter(ImageFilter.MaxFilter(9))) > 0
 
-outfits = {re.search(r"baju-(\w+)-", f)[1]: key(f, S) for f in sorted(glob.glob("art/baju-*-asli.jpeg"))}
-for name, o in outfits.items():
+
+def skin_area(body):
+    """Area kulit pada badan: potongan kulit besar, ditambah garis tepinya."""
+    area = np.zeros((S, S), bool)
+    raw = is_skin(body)
+    raw[560:, 330:] = False
+    raw[620:] = False
+    for p in pieces(close(raw, 5)):
+        if len(p[0]) > 300:
+            area[tuple(p)] = True
+    area |= head & (body[..., 3] > 0)
+    return np.asarray(Image.fromarray((area * 255).astype("uint8")).filter(ImageFilter.MaxFilter(9))) > 0
+
+
+def cut_outfit(name, o, base, area):
     diff = np.abs(o[..., :3] - base[..., :3]).max(2) * (o[..., 3] / 255) + np.abs(o[..., 3] - base[..., 3])
     smooth = np.asarray(Image.fromarray(np.clip(diff, 0, 255).astype("uint8")).filter(ImageFilter.MedianFilter(5)))
     # Syal krem mirip kulit terangnya, tetapi jauh kurang jenuh.
@@ -109,19 +115,50 @@ for name, o in outfits.items():
     out[..., 3] *= 1 - soft(hole)
     out[:225][head[:225] & (smooth[:225] < 60)] = 0  # di bawah 225 sudah masuk leher dan syal
     save("baju-" + name, out)
-    if name == "jubah":
+    if name.endswith("jubah"):
         feet = is_skin(o) & (sat(o) > 48)
         feet[:885] = False
         light = np.clip(o[..., :3] @ [.299, .587, .114] / 212 * 255, 0, 255)
-        save("baju-jubah-warna", np.dstack([light] * 3 + [soft(close(feet, 3)) * o[..., 3]]))
+        save("baju-" + name + "-warna", np.dstack([light] * 3 + [soft(close(feet, 3)) * o[..., 3]]))
 
-for name, src in (("pria", base), ("wanita", np.where(head[..., None], woman, base))):
+def cut_skin(name, src, area):
     layer = src.copy()
     layer[..., 3] *= soft(area | (head & (src[..., 3] > 0)), 1)
     save("kulit-" + name, layer)
     light = np.clip(src[..., :3] @ [.299, .587, .114] / 212 * 255, 0, 255)
     tone = soft(close(is_skin(src) & (layer[..., 3] > 0), 3)) * layer[..., 3]
     save(f"kulit-{name}-warna", np.dstack([light] * 3 + [tone]))
+
+area = skin_area(base)
+for f in sorted(glob.glob("art/baju-*-asli.jpeg")):
+    cut_outfit(re.search(r"baju-(\w+)-", f)[1], key(f, S), base, area)
+cut_skin("pria", base, area)
+cut_skin("wanita", np.where(head[..., None], woman, base), area)  # dipakai sampai semua baju wanita ada
+
+slim = key("art/badan-wanita-asli.jpeg", S)
+slim_area = skin_area(slim)
+cut_skin("ramping", slim, slim_area)
+for f in sorted(glob.glob("art/wanita-baju-*-asli.jpeg")):
+    cut_outfit("wanita-" + re.search(r"baju-(\w+)-", f)[1], key(f, S), slim, slim_area)
+
+save("mekara", key("art/mekara-pria-asli.jpeg", S))
+dwarf = key("art/durgan-pria-asli.jpeg", S)
+cut_skin("durgan", dwarf, skin_area(dwarf))
+# Janggut digambar di atas baju: bagian netral yang berbeda dari badan dasar, beserta cincinnya.
+changed = np.abs(dwarf[..., :3] - base[..., :3]).max(2) + np.abs(dwarf[..., 3] - base[..., 3]) > 26
+zone = np.zeros((S, S), bool)
+zone[185:352, 484:585] = True
+hairy = close(zone & changed & (sat(dwarf) < 36) & (dwarf[..., 3] > 30), 7)
+rings = zone & changed & (sat(dwarf) > 60)
+rings[:290] = False
+beard = max(pieces(close(hairy | rings, 5)), key=lambda p: len(p[0]))
+mask = np.zeros((S, S), bool)
+mask[tuple(beard)] = True
+layer = dwarf.copy()
+layer[..., 3] *= soft(mask, 0, .7)
+save("janggut", layer)
+gray = np.clip(dwarf[..., :3].mean(2) / 215 * 255, 0, 255)
+save("janggut-warna", np.dstack([gray] * 3 + [soft(mask & ~rings, 0, .7) * dwarf[..., 3]]))
 
 # Rambut: piksel netral di tempat yang tadinya kulit, atau piksel baru di luar badan.
 for f in sorted(glob.glob("art/rambut-*-asli.jpeg")):

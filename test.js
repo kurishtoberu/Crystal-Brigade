@@ -113,4 +113,9 @@ for(const r of G.races){const k=nation(r.id,'petarung',3),foes=['a1','a2'].map(i
  assert.equal(new Set([r.id,...foes.map(m=>m.race)]).size,3);
  foes.forEach((m,i)=>{const o=M(['a1','a2'][i]);assert.deepEqual([m.id,m.type,m.hp,m.atk,m.gold,m.xp],[o.id,o.type,o.hp,o.atk,o.gold,o.xp]);assert.notEqual(m.enemy,o.enemy)})}
 assert.equal(G.duelFor(nation('mekara','petarung'),M('m1')),M('m1'));assert.equal(M('a1').race,undefined);
+// ---------- wujud bangsa: hanya Elyra punya pilihan wanita ----------
+{const w={...G.appearanceDefault,gender:'wanita',hairColor:3},make=(r,t)=>G.create('Uji','api',0,w,r,t).appearance;
+assert.equal(make('elyra','petarung').gender,'wanita');for(const r of ['mekara','durgan'])assert.deepEqual([make(r,'petarung').gender,make(r,'petarung').hairColor],['pria',3]);
+const k=G.migrate({name:'Kuno',element:'api',look:0,level:4,xp:0,gold:7,potions:1,boost:0,completed:{},appearance:w});assert.equal(k.appearance.gender,'wanita');
+assert(G.setNation(k,'durgan','petarung'));assert.equal(k.appearance.gender,'pria');G.setAppearance(k,w);assert.equal(k.appearance.gender,'pria')}
 console.log('Semua tes lolos');

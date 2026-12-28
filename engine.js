@@ -90,11 +90,12 @@ const schools=[
  {id:'moon',name:'Perguruan Rembulan',icon:'☾',desc:'Mempelajari keseimbangan dan ketenangan.'},
  {id:'sun',name:'Perguruan Fajar',icon:'☀',desc:'Menghargai semangat dan ketekunan.'}
 ];
-// Bangsa terkunci setelah dipilih, tipe tempur boleh diganti. `tone` mengganti warna kulit, `height` tinggi badan.
+// Bangsa terkunci setelah dipilih, tipe tempur boleh diganti. `tone` mengganti warna kulit, `height` tinggi badan,
+// `genders` wujud yang tersedia, `bare` berarti badan utuh tanpa rambut dan baju bawaan.
 const races=[
- {id:'mekara',name:'Mekara',desc:'Manusia mesin yang percaya pada baja. Tidak mengenal sihir.',hp:30,damage:0,cp:0,tone:'#8fa3b3',height:1,skill:{name:'Meriam Baja',desc:'Menembak otomatis 3 giliran.'}},
- {id:'durgan',name:'Durgan',desc:'Bangsa cebol, ahli tambang dan pembuat mesin.',hp:0,damage:3,cp:0,tone:null,height:.78,skill:{name:'Zirah Raksasa',desc:'Damage serangan lawan berkurang 50% selama 3 giliran.'}},
- {id:'elyra',name:'Elyra',desc:'Bangsa tinggi bertelinga runcing, pemuja cahaya.',hp:0,damage:0,cp:15,tone:null,height:1,skill:{name:'Roh Fajar',desc:'Memanggil roh untuk satu serangan besar.'}}
+ {id:'mekara',name:'Mekara',desc:'Manusia mesin yang percaya pada baja. Tidak mengenal sihir.',hp:30,damage:0,cp:0,tone:'#8fa3b3',height:1,genders:['pria'],bare:true,skill:{name:'Meriam Baja',desc:'Menembak otomatis 3 giliran.'}},
+ {id:'durgan',name:'Durgan',desc:'Bangsa cebol, ahli tambang dan pembuat mesin.',hp:0,damage:3,cp:0,tone:null,height:.78,genders:['pria'],skill:{name:'Zirah Raksasa',desc:'Damage serangan lawan berkurang 50% selama 3 giliran.'}},
+ {id:'elyra',name:'Elyra',desc:'Bangsa tinggi bertelinga runcing, pemuja cahaya.',hp:0,damage:0,cp:15,tone:null,height:1,genders:['pria','wanita'],skill:{name:'Roh Fajar',desc:'Memanggil roh untuk satu serangan besar.'}}
 ];
 const types=[
  {id:'petarung',name:'Petarung',desc:'+6 HP per level · Pukulan Beruntun +25%'},
@@ -104,7 +105,9 @@ const types=[
 const typePrice=150;
 const typesFor=race=>valid(races,race)?types.map(t=>t.id).filter(id=>race!=='mekara'||id!=='pemusat'):[];
 const nationBonus=(p,stat)=>(valid(races,p.race)?.[stat]||0)+(stat==='hp'&&p.type==='petarung'?6*p.level:0)+(stat==='cp'&&p.type==='pemusat'?15:0);
-function setNation(p,race,type){migrate(p);if(p.race||!typesFor(race).includes(type))return false;p.race=race;p.type=type;return true}
+const raceGender=(race,gender)=>valid(races,race)?.genders.includes(gender)===false?'pria':gender;
+function fitGender(p){if(p.appearance)p.appearance.gender=raceGender(p.race,p.appearance.gender)}
+function setNation(p,race,type){migrate(p);if(p.race||!typesFor(race).includes(type))return false;p.race=race;p.type=type;fitGender(p);return true}
 function changeType(p,type){migrate(p);if(p.type===type||!typesFor(p.race).includes(type)||p.gold<typePrice)return false;p.gold-=typePrice;p.type=type;return true}
 const valid=(items,id)=>items.find(x=>x.id===id);
 const talentPoints=p=>Math.max(0,p.level-1+(p.exam?examBonus:0)-talents.reduce((n,t)=>n+(p.talents?.[t.id]||0),0));
@@ -130,7 +133,7 @@ const hairColors=[{name:'Hitam arang',hex:'#252631'},{name:'Cokelat gelap',hex:'
 const skinColors=[{name:'Gading',hex:'#f8d7bc'},{name:'Persik',hex:'#edbd9b'},{name:'Pasir',hex:'#dfab86'},{name:'Karamel muda',hex:'#cb936c'},{name:'Karamel',hex:'#a97852'},{name:'Cokelat hangat',hex:'#946047'},{name:'Cokelat tua',hex:'#724b38'},{name:'Mahoni',hex:'#54362f'}];
 const appearanceDefault={gender:'pria',hairStyle:0,hairColor:0,skinColor:1};
 function normalizeAppearance(a){const idx=(v,len,f)=>Number.isInteger(v)&&v>=0&&v<len?v:f;return {gender:a?.gender==='wanita'?'wanita':'pria',hairStyle:idx(a?.hairStyle,hairstyles.length,0),hairColor:idx(a?.hairColor,hairColors.length,0),skinColor:idx(a?.skinColor,skinColors.length,1)}}
-function setAppearance(p,a,look=p.look){if(!p||!a)return false;p.appearance=normalizeAppearance(a);p.look=Number.isInteger(look)&&look>=0&&look<3?look:0;return true}
+function setAppearance(p,a,look=p.look){if(!p||!a)return false;p.appearance=normalizeAppearance(a);fitGender(p);p.look=Number.isInteger(look)&&look>=0&&look<3?look:0;return true}
 function adoptPet(p,id){migrate(p);const pet=valid(pets,id);if(!pet||p.ownedPets.includes(id)||p.gold<pet.price)return false;p.gold-=pet.price;p.ownedPets.push(id);if(!p.activePet)p.activePet=id;return true;}
 function setPet(p,id){migrate(p);if(!p.ownedPets.includes(id))return false;p.activePet=p.activePet===id?null:id;return true;}
 function trainTalent(p,id){migrate(p);if(!valid(talents,id)||talentPoints(p)<1)return false;p.talents[id]++;return true;}
@@ -190,7 +193,7 @@ function migrate(p){
  // Simpanan lama: perlengkapan yang dibeli selalu aktif, dan senjata tempa disimpan di p.weapon.
  const worn=cleanItems(p.weapon?[p.weapon,...(p.gear||[])]:p.gear,gears).filter(id=>!valid(weapons,id)||p.weapons[id]);delete p.weapon;
  p.ownedGear=[...new Set([...shopGears.filter(g=>g.price===0).map(g=>g.id),...cleanItems(p.ownedGear,shopGears),...weapons.filter(w=>p.weapons[w.id]).map(w=>w.id),...worn])];
- p.gear=gearSlots.map(x=>worn.find(id=>valid(gears,id).slot===x.id)).filter(Boolean);if(p.appearance)p.appearance=normalizeAppearance(p.appearance);
+ p.gear=gearSlots.map(x=>worn.find(id=>valid(gears,id).slot===x.id)).filter(Boolean);if(p.appearance)p.appearance=normalizeAppearance(p.appearance);fitGender(p);
  p.bossDay=p.bossDay&&typeof p.bossDay==='object'?p.bossDay:{};
  p.allies=cleanItems(p.allies,allies).slice(0,allyLimit);p.exam=p.exam===true;p.daily=typeof p.daily==='string'?p.daily:'';p.uyo=count(p.uyo);p.farm=cleanFarm(p.farm);p.slots=Array.isArray(p.slots)&&p.slots.length===3?p.slots:[...trainSlots];p.sound=p.sound!==false;
  const old=p.talents||{};p.talents=Object.fromEntries(talents.map(t=>[t.id,Math.max(0,Math.floor(Number(old[t.id])||0))]));p.school=valid(schools,p.school)?p.school:null;return p;
@@ -360,5 +363,5 @@ function act(p,b,key,rng=Math.random){
  cool();return true;
 }
 function buy(p,item){if(item==='potion'&&p.gold>=30){p.gold-=30;p.potions++;return true}if(item==='training'&&p.gold>=100&&p.boost<15){p.gold-=100;p.boost+=3;return true}return false}
-const api={pusakaPower,duelFor,canPusaka,races,types,typesFor,typePrice,setNation,changeType,weapons,weaponMax,weaponDamage,forgeCost,forge,setGear,equippedGear,gearSlots,gearText,shopGears,elementGuide,hairstyles,hairColors,skinColors,appearanceDefault,normalizeAppearance,setAppearance,newSeal,checkSeal,sealSize,sealTries,bosses,bossDone,foeMove,allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,elementLimit,ownedElements,elementOpen,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,elements,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
+const api={raceGender,pusakaPower,duelFor,canPusaka,races,types,typesFor,typePrice,setNation,changeType,weapons,weaponMax,weaponDamage,forgeCost,forge,setGear,equippedGear,gearSlots,gearText,shopGears,elementGuide,hairstyles,hairColors,skinColors,appearanceDefault,normalizeAppearance,setAppearance,newSeal,checkSeal,sealSize,sealTries,bosses,bossDone,foeMove,allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,elementLimit,ownedElements,elementOpen,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,elements,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
 })(typeof window!=='undefined'?window:globalThis);
