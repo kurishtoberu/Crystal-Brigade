@@ -1,6 +1,6 @@
-# Perang Tiga Bangsa v0.9
+# Crystal Brigade v0.9
 
-Nama lama: Shinobi Legacy. Nama repo dan kunci simpanan tidak ikut diganti.
+Subjudul: Perang Tiga Bangsa. Nama lama: Shinobi Legacy. Nama repo dan kunci simpanan tidak ikut diganti.
 
 Gabungan Shinobi Legacy v0.5 dan Fight Spirit Brigade. Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
 

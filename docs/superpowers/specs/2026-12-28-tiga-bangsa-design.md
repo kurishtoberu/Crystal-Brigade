@@ -151,7 +151,7 @@ Pemain lama:  Bangsa dan Tipe (sekali) -> lanjut ke tempat terakhir
 
 | Sekarang | Menjadi |
 |---|---|
-| Shinobi Legacy (judul tampilan) | Perang Tiga Bangsa |
+| Shinobi Legacy (judul tampilan) | Crystal Brigade, subjudul Perang Tiga Bangsa |
 | Ninja | Prajurit |
 | Chakra | Energi |
 | Desa Kazehara | Kota Kazehara (nama "Markas" sudah dipakai gedung di peta) |
