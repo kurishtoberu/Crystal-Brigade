@@ -107,4 +107,9 @@ for(let i=0;i<3;i++){G.act(k,b,'charge',mid);hps.push(b.enemyHP)}assert.deepEqua
 {const [k,b]=fight('mekara','exam',5);b.self.bind=2;b.enemyHP=1;assert(G.act(k,b,'pusaka',mid));assert.equal(b.stage,1);assert.equal(b.pusaka.left,2);assert.equal(G.canPusaka(k,b),false);const e=b.enemyHP;G.act(k,b,'charge',mid);assert.equal(e-b.enemyHP,35)}
 // pertarungan lama tanpa data pusaka, dan pemain tanpa bangsa
 {const [k,b]=fight('elyra','m2'),old=JSON.parse(JSON.stringify(b));delete old.pusaka;assert(G.act(k,old,'pusaka',mid));const n=hero('api',1);assert.equal(G.act(n,G.begin(n,M('m1')),'pusaka',mid),false)}
+// ---------- duel antarbangsa ----------
+for(const r of G.races){const k=nation(r.id,'petarung',3),foes=['a1','a2'].map(id=>G.begin(k,M(id)).mission);
+ assert.equal(new Set([r.id,...foes.map(m=>m.race)]).size,3);
+ foes.forEach((m,i)=>{const o=M(['a1','a2'][i]);assert.deepEqual([m.id,m.type,m.hp,m.atk,m.gold,m.xp],[o.id,o.type,o.hp,o.atk,o.gold,o.xp]);assert.notEqual(m.enemy,o.enemy)})}
+assert.equal(G.duelFor(nation('mekara','petarung'),M('m1')),M('m1'));assert.equal(M('a1').race,undefined);
 console.log('Semua tes lolos');

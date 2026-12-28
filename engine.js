@@ -236,9 +236,16 @@ const maxHP=p=>120+(p.level-1)*24+(p.element==='tanah'?18:0)+getBonus(p,'hp');
 const maxCP=p=>80+(p.level-1)*10+(p.element==='air'?10:0)+getBonus(p,'cp');
 const rank=p=>p.exam&&p.level>=10?'Master':p.exam?'Penjaga':p.level>=3?'Petarung':'Murid';
 function create(name,element,look,appearance,race,type){if(typeof name!=='string'||!name.trim()||!Object.hasOwn(elements,element)||(race||type)&&!typesFor(race).includes(type))throw Error('Data karakter tidak valid');return migrate({name:name.trim().slice(0,20),element,look:look%3,race,type,...(appearance?{appearance}:{}),level:1,xp:0,gold:100,wins:0,losses:0,completed:{},potions:3,boost:0,scrolls:[],learned:[],equipped:[],activePet:'uyo',ownedPets:['uyo']})}
+// Lawan arena selalu dari dua bangsa selain bangsa pemain; kekuatannya tetap dari `duels`.
+const duelists={mekara:'Vektor-7',durgan:'Brogan',elyra:'Selune'};
+function duelFor(p,m){
+ if(m.kind!=='arena'||!p.race)return m;
+ const foe=races.filter(x=>x.id!==p.race)[duels.findIndex(d=>d.id===m.id)];
+ return foe?{...m,race:foe.id,enemy:duelists[foe.id],desc:'Duel melawan prajurit bangsa '+foe.name+', dikendalikan komputer.'}:m;
+}
 function begin(p,m){
  if(p.level<m.level)throw Error('Level belum cukup');
- migrate(p);if(bossDone(p,m))throw Error('Bos ini sudah dikalahkan hari ini');const team=m.kind==='arena'?[]:p.allies;if(team.length)p.allies=[];
+ migrate(p);m=duelFor(p,m);if(bossDone(p,m))throw Error('Bos ini sudah dikalahkan hari ini');const team=m.kind==='arena'?[]:p.allies;if(team.length)p.allies=[];
  const b={mission:{...m},stage:0,allies:team,hp:maxHP(p),cp:maxCP(p),enemyHP:m.hp,turn:1,cool:0,scrollCooldowns:{},burn:0,foe:{},self:{},foeTurns:0,done:false,logs:[m.enemy+' muncul! Pertarungan dimulai.'],last:'',result:null};
  opening(p,b);return b;
 }
@@ -351,5 +358,5 @@ function act(p,b,key,rng=Math.random){
  cool();return true;
 }
 function buy(p,item){if(item==='potion'&&p.gold>=30){p.gold-=30;p.potions++;return true}if(item==='training'&&p.gold>=100&&p.boost<15){p.gold-=100;p.boost+=3;return true}return false}
-const api={canPusaka,races,types,typesFor,typePrice,setNation,changeType,weapons,weaponMax,weaponDamage,forgeCost,forge,setGear,equippedGear,gearSlots,gearText,shopGears,elementGuide,hairstyles,hairColors,skinColors,appearanceDefault,normalizeAppearance,setAppearance,newSeal,checkSeal,sealSize,sealTries,bosses,bossDone,foeMove,allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,elementLimit,ownedElements,elementOpen,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,elements,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
+const api={duelFor,canPusaka,races,types,typesFor,typePrice,setNation,changeType,weapons,weaponMax,weaponDamage,forgeCost,forge,setGear,equippedGear,gearSlots,gearText,shopGears,elementGuide,hairstyles,hairColors,skinColors,appearanceDefault,normalizeAppearance,setAppearance,newSeal,checkSeal,sealSize,sealTries,bosses,bossDone,foeMove,allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,elementLimit,ownedElements,elementOpen,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,elements,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
 })(typeof window!=='undefined'?window:globalThis);
