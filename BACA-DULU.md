@@ -1,4 +1,6 @@
-# Shinobi Legacy v0.8
+# Perang Tiga Bangsa v0.9
+
+Nama lama: Shinobi Legacy. Nama repo dan kunci simpanan tidak ikut diganti.
 
 Gabungan Shinobi Legacy v0.5 dan Fight Spirit Brigade. Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
 
@@ -21,6 +23,8 @@ Gabungan Shinobi Legacy v0.5 dan Fight Spirit Brigade. Klik dua kali `index.html
 - `bosses`: bos harian. `pattern` adalah urutan serangannya. `weapons`: senjata pandai besi.
 - `shopGears`: perlengkapan toko, satu aktif per `gearSlots`. Senjata toko dan senjata tempa memakai slot yang sama.
 - `hairstyles`, `hairColors`, `skinColors`: pilihan penampilan. `elementGuide`: teks panduan elemen.
+- `races`, `types`, `typesFor`, `typePrice`: bangsa, tipe tempur, tipe yang boleh dipakai tiap bangsa, dan harga ganti tipe. `tone` mengganti warna kulit, `height` tinggi badan.
+- Jurus pusaka: angka damage dan lamanya ada di fungsi `act`, cari `pusaka`. `duelists`: nama lawan arena tiap bangsa.
 - `sealSize`, `sealTries`: panjang segel dan jumlah percobaan di Tebak Segel.
 
 ## Versi asli

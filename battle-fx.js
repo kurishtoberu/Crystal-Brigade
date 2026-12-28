@@ -12,7 +12,7 @@
   const A=pos(hero),B=pos(enemy);
   const fx=document.createElement('canvas');fx.className='fight-fx';fx.width=Math.round(w*dpr);fx.height=Math.round(h*dpr);fx.setAttribute('aria-hidden','true');scene.append(fx);
   const c=fx.getContext('2d');c.scale(dpr,dpr);c.lineCap='round';c.lineJoin='round';
-  const banner=document.createElement('div');banner.className='fight-banner';banner.innerHTML='<span>GILIRAN NINJA</span><strong></strong>';banner.querySelector('strong').textContent=data.name;scene.append(banner);
+  const banner=document.createElement('div');banner.className='fight-banner';banner.innerHTML='<span>GILIRANMU</span><strong></strong>';banner.querySelector('strong').textContent=data.name;scene.append(banner);
   const turn=data.turn, skill=data.key.startsWith('skill')||data.key.startsWith('scroll:'), kind=skill?data.element:data.key, offensive=skill||kind==='attack', ultimate=data.ultimate||data.key==='skill1', first=small?320:ultimate?1350:960, reply=turn.reply==='hit'||turn.reply==='evade'||turn.reply==='stun', duration=first+(reply?(small?260:820):200);
   const hitAt=offensive?first*.62:first*.45, counterAt=first+(duration-first)*.55;
   const color=palette[kind]||palette.attack, base=ultimate?1.45:1;
@@ -63,7 +63,7 @@
   function applyHit(){if(hitShown)return;hitShown=true;
    if(turn.damage||turn.burn){text(B,'−'+(turn.damage+turn.burn),turn.critical?'critical':'damage');if(turn.critical)text({x:B.x,y:B.y-42*scale},'KRITIS!','critlabel');meter(cards[1],0,data.after.enemyHP,data.enemyMax);}
    if(turn.heal){text(A,'+'+turn.heal+' HP','heal');meter(cards[0],0,data.before.hp+turn.heal,data.before.maxHP);}
-   if(turn.chakra){if(turn.chakra>0)text({x:A.x,y:A.y-35*scale},'+'+turn.chakra+' CP','chakra');meter(cards[0],1,data.after.cp,data.before.maxCP);}
+   if(turn.chakra){if(turn.chakra>0)text({x:A.x,y:A.y-35*scale},'+'+turn.chakra+' ENERGI','chakra');meter(cards[0],1,data.after.cp,data.before.maxCP);}
    if(kind==='guard')text(A,'BERTAHAN','chakra');
   }
   function applyReply(){if(replyShown)return;replyShown=true;
