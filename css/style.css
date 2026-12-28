@@ -273,3 +273,64 @@ body:has(#arena:not([hidden])) #toast{display:none!important}
 .latar-hutan{--latar:url('../img/latar/latar-hutan.jpg')}.latar-gua{--latar:url('../img/latar/latar-gua.jpg')}.latar-kuil{--latar:url('../img/latar/latar-kuil.jpg')}.latar-puncak{--latar:url('../img/latar/latar-puncak.jpg')}.latar-lahar{--latar:url('../img/latar/latar-lahar.jpg')}.latar-perang{--latar:url('../img/latar/latar-perang.jpg')}
 .race-crest{height:44px;width:auto}
 .battle .fighters{isolation:isolate}.level-up{position:absolute;z-index:-1;left:0;bottom:0;width:min(42%,230px);height:92%;object-fit:contain;pointer-events:none;animation:level-up .8s ease-out both}@keyframes level-up{from{opacity:0;transform:translateY(30%)}}@media(prefers-reduced-motion:reduce){.level-up{animation:none}}
+
+.attributes{text-align:left;margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.attributes h2{font-size:18px;color:var(--gold)}
+.attributes>div{display:grid;grid-template-columns:1fr 44px 44px;align-items:center;gap:4px 8px;padding:8px 0;border-top:1px solid var(--line)}
+.attributes span{grid-column:1/-1;font-size:14px}
+.attributes em{color:var(--green);font-style:normal}
+.attributes>div button{font-size:22px;padding:0}
+.attributes footer{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0}
+.attributes footer button{flex:auto;padding:5px 9px;font-size:14px}
+
+/* Arena pertarungan */
+.duel.battle{display:flex;flex-direction:column;justify-content:flex-end;min-height:0;border:2px solid #82603a;background-image:linear-gradient(transparent 34%,#20120740 56%,#140c07bd),var(--latar,url('../img/latar/latar-tempur.jpg'));padding:62px 2% 12px}
+.duel .turn{position:absolute;top:12px;left:50%;transform:translateX(-50%);border:1px solid #d3aa67;border-radius:30px;background:#271902dc;white-space:nowrap}
+.duel .speech{position:absolute;top:8px;right:1%;margin:0;max-width:40%;font-size:12px;padding:5px 9px}
+.duel.battle .fighters{order:-1;position:relative;inset:auto;margin:0 10%;height:clamp(185px,18vw,260px)}
+.duel.battle .fighter,.duel.battle .fighter.boss{width:26%;height:100%;max-width:none;object-position:center bottom;margin:0;filter:drop-shadow(0 0 2px #fff9cb) drop-shadow(0 4px 3px #26190799)}
+.duel.battle .enemy{filter:drop-shadow(0 0 2px #ff4d27) drop-shadow(0 4px 3px #26190799)}
+.duel.battle .fighter.boss{width:39%;margin-right:-6%}
+.duel .fighters:after{content:'';position:absolute;right:calc(13% - 8px);top:-17px;width:16px;height:24px;filter:drop-shadow(0 2px 1px #241405);background:linear-gradient(90deg,#ffe9a6 50%,#eca721 50%);clip-path:polygon(0 0,50% 20%,100% 0,50% 100%)}
+.duel .battle-top{grid-template-columns:repeat(2,36%);justify-content:space-between;gap:0;padding:0 7%;color:white;text-shadow:0 1px 3px black,1px 1px 2px black}
+.duel .fighter-card{background:none;border:none;padding:0;overflow-wrap:anywhere;text-align:center}
+.duel .fighter-card strong{font-size:15px}
+.duel .fighter-card .meter{margin:1px auto;max-width:245px}
+.duel .labels{margin:0;font-weight:bold}
+.duel .bar{height:10px;border:2px solid #211005;border-radius:2px;background:#341b13;box-shadow:0 0 0 1px #ce9f55}
+.duel .bar i{background:linear-gradient(#ff9865,#e1260c 58%,#b41506)!important}
+.duel .bar[aria-label="Energi"] i{background:linear-gradient(#6cdfff,#3254ed)!important}
+.duel .sub{color:#fff1cf;font-size:12px;line-height:1.2;display:block;margin-top:5px}
+.combat-dock{display:grid;grid-template-columns:1fr 152px 1fr;align-items:center;gap:10px;margin:6px auto 0;width:min(100%,1010px)}
+.combat-core,.combat-slots{display:grid;gap:6px;grid-template-columns:repeat(2,1fr)}
+.combat-slots{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.combat-dock button,.combat-slots i{position:relative;min-width:0;padding:3px;color:#fff7e0;border:2px solid #130e0a;box-shadow:inset 0 0 0 2px #b28c54,inset 0 0 0 4px #403531,0 3px 4px #0009;background:linear-gradient(#493e35,#18181c);text-shadow:0 1px 2px #000;font-weight:bold;line-height:1.14}
+.combat-dock button:hover:not(:disabled),.combat-dock button:focus-visible{background:#734323;outline:2px solid #ffcf57;z-index:2}
+.combat-dock button:disabled{opacity:.72;filter:grayscale(.85)}
+.combat-slots button{padding:6px 4px;overflow-wrap:anywhere;font-size:11px}
+.combat-slots b{display:block;color:#ffce69;font-size:28px;line-height:36px;height:36px}
+.combat-slots canvas{width:36px;height:36px}
+.combat-slots small{display:block;color:#ffda93;font-size:10px;margin-top:3px}
+.combat-core button{border-radius:50%;height:69px;font-size:12px;background:radial-gradient(circle at 45% 28%,#d67936,#66200d 70%)}
+.combat-core button:nth-child(2){background:radial-gradient(#508d88,#12293b)}
+.combat-core button:nth-child(3){background:radial-gradient(#447dda,#201745)}
+.combat-core button:last-child{background:radial-gradient(#648846,#253217)}
+.combat-core svg{display:block;width:32px;margin:auto;fill:#ffe5a1;stroke:#231408;stroke-width:1.4}
+@media(max-width:900px){
+ .combat-dock{grid-template-columns:1fr 1fr;gap:7px}
+ .combat-core{grid-column:1/-1;grid-row:1;grid-template-columns:repeat(4,65px);justify-content:center}
+ .combat-core button{height:64px}
+ .duel .battle-top{grid-template-columns:47% 47%;padding:0}
+ .duel.battle .fighters{margin:0 3%;height:165px}
+ .duel.battle .fighter{width:39%}
+ .duel.battle .fighter.boss{width:55%;margin-right:-5%}
+ .duel .fighters:after{right:calc(18% - 8px)}
+}
+@media(max-width:620px){
+ .duel.battle{padding:8px 6px}
+ .duel .turn,.duel .speech{order:-2;position:static;transform:none;margin:0 auto 5px;max-width:100%}
+ .duel .fighter-card strong,.duel .sub{font-size:11px}
+ .combat-slots{grid-column:1/-1;gap:4px}
+ .combat-slots button{font-size:10px}
+ .combat-slots b,.combat-slots canvas{height:26px;line-height:26px;font-size:21px}
+}

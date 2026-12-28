@@ -199,11 +199,21 @@ function setNation(p,race,type){migrate(p);if(p.race||!typesFor(race).includes(t
 function changeType(p,type){migrate(p);if(p.type===type||!typesFor(p.race).includes(type)||p.gold<typePrice)return false;p.gold-=typePrice;p.type=type;p.job=null;grantJurus(p,true);return true}
 const valid=(items,id)=>items.find(x=>x.id===id);
 const talentPoints=p=>Math.max(0,p.level-1+(p.exam?examBonus:0)-talents.reduce((n,t)=>n+(p.talents?.[t.id]||0),0));
-function getBonus(p,stat){const gear=gears.filter(x=>p.gear?.includes(x.id)).reduce((n,x)=>n+gearStat(p,x,stat),0),pet=p.activePet==='uyo'?(stat==='damage'?uyoDamage(p):0):valid(pets,p.activePet)?.[stat]||0,t=p.talents||{};return nationBonus(p,stat)+gear+pet+(stat==='damage'?(t.power||0)*2:stat==='hp'?(t.vital||0)*12:(t.focus||0)*8);}
+function getBonus(p,stat){const gear=gears.filter(x=>p.gear?.includes(x.id)).reduce((n,x)=>n+gearStat(p,x,stat),0),pet=p.activePet==='uyo'?(stat==='damage'?uyoDamage(p):0):valid(pets,p.activePet)?.[stat]||0,t=p.talents||{};const bonus=stat==='damage'?p.stats?.str:stat==='hp'?5*p.stats?.str:stat==='cp'?5*p.stats?.int:0;
+ return (bonus||0)+nationBonus(p,stat)+gear+pet+(stat==='damage'?(t.power||0)*2:stat==='hp'?(t.vital||0)*12:(t.focus||0)*8);}
 const agility=p=>10+p.level*2+(p.type==='penembak'?3:0)+(p.talents?.swift||0)*2+gears.reduce((n,g)=>n+(p.gear?.includes(g.id)&&g.agi||0),0);
 const foeAgility=m=>m.level*2+({ninja:11,mask:12,spirit:8,golem:5}[m.type]||8);
 const critRate=p=>Math.min(.5,.09+(p.type==='penembak'?.06:0)+jobStat(p,'crit')+(p.talents?.spark||0)*.015);
-const dodgeRate=p=>Math.min(.35,.04+jobStat(p,'dodge')+(p.talents?.swift||0)*.01);
+const attributes=['str','dex','int'];
+const statPoints=p=>Math.max(0,3*(p.level-1)-attributes.reduce((sum,key)=>sum+(p.stats?.[key]||0),0));
+const dodgeCap=.35;
+const canRaise=(p,key)=>attributes.includes(key)&&statPoints(p)>0&&(key!=='dex'||dodgeRate(p)<dodgeCap-1e-9);
+function raiseStat(p,key){
+ if(!canRaise(p,key))return false;
+ p.stats[key]++;
+ return true;
+}
+const dodgeRate=p=>Math.min(dodgeCap,(p.stats?.dex||0)*.005+.04+jobStat(p,'dodge')+(p.talents?.swift||0)*.01);
 function hireAlly(p,id){migrate(p);const a=valid(allies,id);if(!a||!placeOpen(p,'guild')||p.allies.includes(id)||p.allies.length>=allyLimit||p.gold<a.price)return false;p.gold-=a.price;p.allies.push(id);return true;}
 const today=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 function claimDaily(p,day=today(),rng=Math.random){if(p.daily===day)return null;p.daily=day;const z=dailyPrizes[Math.floor(rng()*dailyPrizes.length)];p.gold+=z.gold||0;p.potions+=z.potions||0;return {...z,gained:gainXP(p,z.xp||0)};}
@@ -301,6 +311,12 @@ function trainReward(p,score,rng=Math.random){
  return {ok:true,gold,xp,gained:gainXP(p,xp),crop:crop===null?null:crops[crop].name,uyoUp:uyoLevel(p)>before};
 }
 function migrate(p){
+ const stats=p.stats;
+ p.stats={str:0,dex:0,int:0};
+ for(const key of attributes){
+  const value=stats?.[key];
+  if(Number.isSafeInteger(value)&&value>0)p.stats[key]=Math.min(value,statPoints(p));
+ }
  if(!typesFor(p.race).includes(p.type))p.race=p.type=null;
  p.job=p.exam===true&&valid(jobs,p.job)?.type===p.type?p.job:null;
  // Simpanan lama: jurus elemen ditukar dengan jurus bangsa di level yang sama.
@@ -530,5 +546,5 @@ function act(p,b,key,rng=Math.random){
  cool();return true;
 }
 function buy(p,item){if(item==='potion'&&p.gold>=30){p.gold-=30;p.potions++;return true}if(item==='training'&&p.gold>=100&&p.boost<boostMax(p)){p.gold-=100;p.boost+=3;return true}return false}
-const api={variants,gearName,gearFits,getWar,warFoe,claimWar,warLeads,abandon,warAttacks,warBonusRate,warHours,salesOpen,diamondPacks,createOrder,payOrder,cancelOrder,costumes,costumePrice,buyCostume,setCostume,shownGear,renamePrice,renamePlayer,appearancePrice,appearanceCost,changeAppearance,placeLevel,placeOpen,boostMax,jobs,jobsFor,setJob,fixBattle,jurus,jurusFor,burnTick,flowHeal,missionOpen,raceGender,pusakaPower,duelFor,canPusaka,races,types,typesFor,typePrice,setNation,changeType,weapons,weaponMax,weaponDamage,forgeCost,forge,setGear,equippedGear,gearSlots,gearText,shopGears,hairstyles,hairColors,skinColors,appearanceDefault,normalizeAppearance,setAppearance,newSeal,checkSeal,sealSize,sealTries,bosses,bossDone,foeMove,allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,effects,kits,kitOf,runes,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
+const api={statPoints,canRaise,raiseStat,gainXP,variants,gearName,gearFits,getWar,warFoe,claimWar,warLeads,abandon,warAttacks,warBonusRate,warHours,salesOpen,diamondPacks,createOrder,payOrder,cancelOrder,costumes,costumePrice,buyCostume,setCostume,shownGear,renamePrice,renamePlayer,appearancePrice,appearanceCost,changeAppearance,placeLevel,placeOpen,boostMax,jobs,jobsFor,setJob,fixBattle,jurus,jurusFor,burnTick,flowHeal,missionOpen,raceGender,pusakaPower,duelFor,canPusaka,races,types,typesFor,typePrice,setNation,changeType,weapons,weaponMax,weaponDamage,forgeCost,forge,setGear,equippedGear,gearSlots,gearText,shopGears,hairstyles,hairColors,skinColors,appearanceDefault,normalizeAppearance,setAppearance,newSeal,checkSeal,sealSize,sealTries,bosses,bossDone,foeMove,allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,effects,kits,kitOf,runes,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
 })(typeof window!=='undefined'?window:globalThis);
