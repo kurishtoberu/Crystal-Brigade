@@ -1,5 +1,5 @@
 """Memotong gambar karakter menjadi lapisan di img/karakter/ (kanvas 1024x1024, posisi sama).
-Jalankan dari folder utama: python art/buat-karakter.py
+Jalankan dari folder utama: python art/alat/buat-karakter.py
   baju-<nama>.png    baju tanpa kulit dan kepala
   kulit-<gender>.png kepala, lengan, tangan; -warna.png adalah masker untuk diwarnai
   rambut-<nn>.png    rambut abu-abu, diwarnai di game
@@ -8,7 +8,7 @@ Jalankan dari folder utama: python art/buat-karakter.py
   telinga-<gender>   telinga runcing Elyra (+ -warna), digambar di atas rambut
   mekara.png         badan robot utuh
   kulit-durgan, janggut (+ -warna), baju-durgan-<nama>  badan, janggut, dan baju dwarf
-  baju-wanita-<nama> baju untuk badan wanita, dari art/wanita-baju-*-asli.jpeg
+  baju-wanita-<nama> baju untuk badan wanita, dari art/karakter/wanita-baju-*-asli.jpeg
 Semua gambar sumber harus sepose dengan badan-dasar-asli.jpeg."""
 import glob
 import os
@@ -83,7 +83,7 @@ def is_skin(a):
     return (a[..., 3] > 60) & (r > g * 1.05) & (g > b * 1.03) & (r - b > 24) & (r > 95)
 
 
-base = key("art/badan-dasar-asli.jpeg", S)
+base = key("art/karakter/badan-dasar-asli.jpeg", S)
 head = np.zeros((S, S), bool)
 head[100:262, 430:610] = True          # kepala sampai dagu, termasuk mata
 
@@ -130,9 +130,9 @@ def cut_skin(name, src, area, part="kulit-"):
     save(f"{part}{name}-warna", np.dstack([light] * 3 + [tone]))
 
 area = skin_area(base)
-for f in sorted(glob.glob("art/baju-*-asli.jpeg")):
+for f in sorted(glob.glob("art/karakter/baju-*-asli.jpeg")):
     cut_outfit(re.search(r"baju-(\w+)-", f)[1], key(f, S), base, area)
-slim = key("art/badan-wanita-asli.jpeg", S)
+slim = key("art/karakter/badan-wanita-asli.jpeg", S)
 slim_area = skin_area(slim)
 
 # Elyra: kepala bertelinga runcing. Telinga juga jadi lapisan sendiri supaya tidak tertutup rambut.
@@ -141,7 +141,7 @@ EARS = {"pria": [(438, 169), (443, 168), (461, 175), (480, 183), (490, 187), (49
 
 
 def elf(gender, body):
-    src = key(f"art/elyra-telinga-{gender}-asli.jpeg", S)
+    src = key(f"art/karakter/elyra-telinga-{gender}-asli.jpeg", S)
     im = Image.new("1", (S, S))
     ImageDraw.Draw(im).polygon(EARS[gender], fill=1)
     ear = np.asarray(im)
@@ -153,17 +153,17 @@ man, ear = elf("pria", base)
 cut_skin("pria", man, area | ear)
 girl, ear = elf("wanita", slim)
 cut_skin("wanita", girl, slim_area | ear)
-for f in sorted(glob.glob("art/wanita-baju-*-asli.jpeg")):
+for f in sorted(glob.glob("art/karakter/wanita-baju-*-asli.jpeg")):
     cut_outfit("wanita-" + re.search(r"baju-(\w+)-", f)[1], key(f, S), slim, slim_area)
 
-save("mekara", key("art/mekara-pria-asli.jpeg", S))
-dwarf = key("art/durgan-kekar-asli.jpeg", S)
+save("mekara", key("art/karakter/mekara-pria-asli.jpeg", S))
+dwarf = key("art/karakter/durgan-kekar-asli.jpeg", S)
 dwarf_area = skin_area(dwarf)
 cut_skin("durgan", dwarf, dwarf_area)
-for f in sorted(glob.glob("art/durgan-baju-*-asli.jpeg")):
+for f in sorted(glob.glob("art/karakter/durgan-baju-*-asli.jpeg")):
     cut_outfit("durgan-" + re.search(r"baju-(\w+)-", f)[1], key(f, S), dwarf, dwarf_area)
 # Janggut digambar di atas baju: bagian yang berbeda dari badan tanpa janggut, beserta cincinnya.
-bearded = key("art/durgan-kekar-janggut-asli.jpeg", S)
+bearded = key("art/karakter/durgan-kekar-janggut-asli.jpeg", S)
 changed = np.abs(bearded[..., :3] - dwarf[..., :3]).max(2) + np.abs(bearded[..., 3] - dwarf[..., 3]) > 26
 zone = np.zeros((S, S), bool)
 zone[185:470, 470:600] = True
@@ -180,7 +180,7 @@ gray = np.clip(bearded[..., :3].mean(2) / 215 * 255, 0, 255)
 save("janggut-warna", np.dstack([gray] * 3 + [soft(mask & ~rings, 0, .7) * bearded[..., 3]]))
 
 # Rambut: piksel netral di tempat yang tadinya kulit, atau piksel baru di luar badan.
-for f in sorted(glob.glob("art/rambut-*-asli.jpeg")):
+for f in sorted(glob.glob("art/karakter/rambut-*-asli.jpeg")):
     h = key(f, S)
     diff = np.abs(h[..., :3] - base[..., :3]).max(2) + np.abs(h[..., 3] - base[..., 3])
     was_skin = (sat(base) > 42) & (sat(h) < 38)
@@ -208,14 +208,14 @@ def weapon(a, name, height):
     im.resize((round(im.width * height / im.height), height), Image.LANCZOS).save(OUT + f"senjata-{name}.png", optimize=True)
 
 
-sheet = key("art/senjata-1-asli.jpeg")
+sheet = key("art/karakter/senjata-1-asli.jpeg")
 H, W = sheet.shape[:2]
 size = {"kunai": 170, "palu": 330, "kipas": 240, "tombak": 480, "blade": 285, "scepter": 470}
 for i, name in enumerate(size):
     row, col = divmod(i, 3)
     weapon(sheet[row * H // 2:(row + 1) * H // 2, col * W // 3:(col + 1) * W // 3], name, size[name])
-weapon(key("art/senjata-2-asli.jpeg"), "wand", 470)
+weapon(key("art/karakter/senjata-2-asli.jpeg"), "wand", 470)
 
 # Latar pertarungan dan minigame. mini.js memotong latar tempur memakai ukuran ini.
 for name in ("tempur", "kota"):
-    Image.open(f"art/latar-{name}-asli.jpeg").convert("RGB").resize((1672, 941), Image.LANCZOS).save(f"img/latar-{name}.jpg", quality=86, optimize=True)
+    Image.open(f"art/latar/latar-{name}-asli.jpeg").convert("RGB").resize((1672, 941), Image.LANCZOS).save(f"img/latar/latar-{name}.jpg", quality=86, optimize=True)

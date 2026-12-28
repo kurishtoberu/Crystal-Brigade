@@ -2,7 +2,7 @@
    at render time, preserving full-resolution transparent source sheets. */
 (function(root){
  const enemies=new Image();
- // Satu berkas per bos: img/bos-<id>.png. Bos yang tidak ada di sini memakai gambar lawan biasa.
+ // Satu berkas per bos: img/musuh/bos-<id>.png. Bos yang tidak ada di sini memakai gambar lawan biasa.
  const bosses={b1:new Image(),b2:new Image(),b3:new Image(),b4:new Image()};
  const regions={
   enemies:{
@@ -33,7 +33,7 @@
   c.drawImage(im,0,0);c.restore();
   canvas.classList.add('sprite-art');return true;
  }
- enemies.onload=()=>document.querySelectorAll('canvas[data-type]').forEach(paint);enemies.src='enemy-sprites.png';
- for(const [id,im] of Object.entries(bosses)){im.onload=()=>document.querySelectorAll('canvas[data-type="'+id+'"]').forEach(paint);im.src='img/bos-'+id+'.png';}
+ enemies.onload=()=>document.querySelectorAll('canvas[data-type]').forEach(paint);enemies.src='img/musuh/enemy-sprites.png';
+ for(const [id,im] of Object.entries(bosses)){im.onload=()=>document.querySelectorAll('canvas[data-type="'+id+'"]').forEach(paint);im.src='img/musuh/bos-'+id+'.png';}
  root.SpriteArt={paint,bosses};
 })(window);

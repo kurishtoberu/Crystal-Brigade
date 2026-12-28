@@ -1,5 +1,7 @@
 // Jalankan: node test.js
-const assert=require('node:assert'),G=require('./engine.js'),t=1e6;
+const assert=require('node:assert'),G=require('./js/engine.js'),t=1e6;
+// CI hanya mengecek sintaks .js di folder utama, jadi berkas di js/ dicek di sini.
+const fs=require('node:fs');for(const f of fs.readdirSync(__dirname+'/js'))new(require('node:vm').Script)(fs.readFileSync(__dirname+'/js/'+f,'utf8'),{filename:'js/'+f});
 const p=G.create('Uji','api',0);p.farm.plots=[null,null,null,null,null,null];p.farm.bag=[0,0,0];p.gold=100;
 // tanam, siram, panen, racik
 assert(G.tapPlot(p,0,t).ok);assert.equal(p.gold,96);assert.equal(G.plotPhase(p.farm.plots[0],t+19),'grow');

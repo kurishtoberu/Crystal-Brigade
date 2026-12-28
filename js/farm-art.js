@@ -1,6 +1,6 @@
-/* Gambar kebun, pendamping, dan ikon latihan. Berkas ada di img/, sumber dan alat potongnya di art/. */
+/* Gambar kebun, pendamping, dan ikon latihan. Berkas ada di img/benda/, sumbernya di art/benda/. */
 (function(root){
-const img=(name,cls='')=>'<img class="'+cls+'" src="img/'+name+'.png" alt="" draggable="false">';
+const img=(name,cls='')=>'<img class="'+cls+'" src="img/benda/'+name+'.png" alt="" draggable="false">';
 const crops=['akar','daun','bunga'];
 const plant=(c,phase,q)=>phase==='grow'?img(crops[c]+'-muda',q<.4?'sprout':'young'):img(crops[c],phase+' '+crops[c]);
 const icon=id=>img(id==='jendela'?'monyet':id.split('-')[0]);

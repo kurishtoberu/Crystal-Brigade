@@ -1,4 +1,4 @@
-/* Karakter disusun dari lapisan bergaya sama di img/karakter/ (dibuat oleh art/buat-karakter.py).
+/* Karakter disusun dari lapisan bergaya sama di img/karakter/ (dibuat oleh art/alat/buat-karakter.py).
    Semua lapisan memakai kanvas 1024x1024 yang sama, jadi tidak perlu digeser. */
 (function(root){
  const SIZE=1024,FIST=[781,257],NECK=300,VIEW={x:83,y:10,w:858,h:990};

@@ -1,5 +1,5 @@
 """Hapus latar polos lalu potong rapat.
-Satu benda: python art/hapus-latar.py masuk.jpeg keluar.png hijau|magenta|biru [tinggi_px]
+Satu benda: python art/alat/hapus-latar.py masuk.jpeg keluar.png hijau|magenta|biru [tinggi_px]
 Lembar 3x2: beri 6 nama keluaran dipisah koma. Skala antar benda dipertahankan,
 dan tinggi_px berlaku untuk benda tertinggi."""
 import sys

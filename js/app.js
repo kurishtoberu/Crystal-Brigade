@@ -179,7 +179,7 @@ function farm(){
  const f=p.farm,extra=G.extraValue(p);
  locationScreen('Kebun Kazehara','Tanam bahan, siram, panen, lalu racik menjadi ramuan untuk bertarung.',
  '<button class="raid-alert" data-guard hidden>'+FarmArt.monkey+'<span>Monyet mengincar kebunmu! Jaga sekarang · <b></b></span></button>'+
- '<div class="plots">'+f.plots.map((_,i)=>'<button data-plot="'+i+'"><span class="plot-art"><img class="bed" src="img/petak.png" alt="" draggable="false"><span class="plant-slot"></span></span><span class="plot-bar"></span><span class="plot-label"></span></button>').join('')+'</div>'+
+ '<div class="plots">'+f.plots.map((_,i)=>'<button data-plot="'+i+'"><span class="plot-art"><img class="bed" src="img/benda/petak.png" alt="" draggable="false"><span class="plant-slot"></span></span><span class="plot-bar"></span><span class="plot-label"></span></button>').join('')+'</div>'+
  '<h2>Pilih bibit</h2><div class="seed-row">'+G.crops.map((c,i)=>'<button data-seed="'+i+'" class="'+(f.seed===i?'selected':'')+'" aria-pressed="'+(f.seed===i)+'">'+FarmArt.seed(i)+'<span><strong>'+c.name+'</strong><small>'+c.cost+' gold · '+c.dur+' dtk</small></span></button>').join('')+'</div>'+
  '<div class="grid2 farm-actions"><div class="skillCard"><h3>Racik ramuan</h3><p>Butuh 1 dari tiap bahan. Dimiliki: '+p.potions+' ramuan.</p><div class="reward">'+G.crops.map((c,i)=>c.name+' '+f.bag[i]).join(' · ')+'</div><button class="primary" data-craft '+(f.bag.every(n=>n>0)?'':'disabled')+'>Racik 1 ramuan</button></div><div class="skillCard"><h3>Jual bahan berlebih</h3><p>Satu dari tiap bahan disisakan untuk ramuan.</p><button data-sellcrops '+(extra?'':'disabled')+'>'+(extra?'Jual · '+extra+' gold':'Belum ada kelebihan')+'</button></div></div>');
  farmRefresh();
