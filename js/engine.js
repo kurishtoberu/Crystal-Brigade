@@ -142,11 +142,15 @@ const jobs=[
  {id:'bidik',type:'penembak',name:'Juru Bidik',crit:.08,desc:'+8% kritis'},
  {id:'intai',type:'penembak',name:'Pengintai',dodge:.08,desc:'+8% menghindar'},
  {id:'perang',type:'pemusat',name:'Penyihir Perang',skill:.1,desc:'semua jurus +10% lagi'},
- {id:'tabib',type:'pemusat',name:'Tabib Cahaya',regen:.04,desc:'pulih 4% HP tiap giliran'}
+ {id:'tabib',type:'pemusat',name:'Tabib Cahaya',regen:.025,desc:'pulih 2,5% HP tiap giliran'}
 ];
 const jobsFor=p=>jobs.filter(j=>j.type===p.type);
 const jobStat=(p,k)=>valid(jobs,p.job)?.[k]||0;
 function setJob(p,id){migrate(p);const j=valid(jobs,id),cost=p.job?typePrice:0;if(!p.exam||!j||j.type!==p.type||p.job===id||p.gold<cost)return false;p.gold-=cost;p.job=id;grantJurus(p,true);return true}
+// Tempat di peta terbuka karena level, tidak bisa dibeli. Tempat yang tidak ada di daftar selalu terbuka.
+const placeLevel={missions:1,academy:1,shop:1,hq:1,talent:2,guild:2,hunt:3,dojo:3,farm:4,pets:4,arena:5};
+const placeOpen=(p,id)=>p.level>=(placeLevel[id]||1);
+const boostMax=p=>Math.min(15,p.level*3);
 const typePrice=150;
 const typesFor=race=>valid(races,race)?types.map(t=>t.id).filter(id=>race!=='mekara'||id!=='pemusat'):[];
 const nationBonus=(p,stat)=>(valid(races,p.race)?.[stat]||0)+(stat==='hp'&&p.type==='petarung'?6*p.level:0)+(stat==='cp'&&p.type==='pemusat'?15:0)+jobStat(p,stat);
@@ -164,7 +168,7 @@ const dodgeRate=p=>Math.min(.35,.04+(p.element==='angin'?.04:0)+jobStat(p,'dodge
 const elementLimit=p=>p.exam?3:2;
 const ownedElements=p=>new Set([p.element,...[...p.learned,...p.scrolls].map(id=>scrollById[id].element).filter(Boolean)]);
 const elementOpen=(p,el)=>{const own=ownedElements(p);return own.has(el)||own.size<elementLimit(p)};
-function hireAlly(p,id){migrate(p);const a=valid(allies,id);if(!a||p.allies.includes(id)||p.allies.length>=allyLimit||p.gold<a.price)return false;p.gold-=a.price;p.allies.push(id);return true;}
+function hireAlly(p,id){migrate(p);const a=valid(allies,id);if(!a||!placeOpen(p,'guild')||p.allies.includes(id)||p.allies.length>=allyLimit||p.gold<a.price)return false;p.gold-=a.price;p.allies.push(id);return true;}
 const today=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 function claimDaily(p,day=today(),rng=Math.random){if(p.daily===day)return null;p.daily=day;const z=dailyPrizes[Math.floor(rng()*dailyPrizes.length)];p.gold+=z.gold||0;p.potions+=z.potions||0;return {...z,gained:gainXP(p,z.xp||0)};}
 function forge(p,id){migrate(p);const w=valid(weapons,id),c=w&&forgeCost(p,w);if(!c||p.gold<c.gold||(p.mats[id]||0)<c.mats)return false;p.gold-=c.gold;p.mats[id]-=c.mats;p.weapons[id]=(p.weapons[id]||0)+1;p.ownedGear=[...new Set([...p.ownedGear,id])];if(!equippedGear(p,'weapon'))p.gear.push(id);return true;}
@@ -179,7 +183,7 @@ const skinColors=[{name:'Gading',hex:'#f8d7bc'},{name:'Persik',hex:'#edbd9b'},{n
 const appearanceDefault={gender:'pria',hairStyle:0,hairColor:0,skinColor:1};
 function normalizeAppearance(a){const idx=(v,len,f)=>Number.isInteger(v)&&v>=0&&v<len?v:f;return {gender:a?.gender==='wanita'?'wanita':'pria',hairStyle:idx(a?.hairStyle,hairstyles.length,0),hairColor:idx(a?.hairColor,hairColors.length,0),skinColor:idx(a?.skinColor,skinColors.length,1)}}
 function setAppearance(p,a,look=p.look){if(!p||!a)return false;p.appearance=normalizeAppearance(a);fitGender(p);p.look=Number.isInteger(look)&&look>=0&&look<3?look:0;return true}
-function adoptPet(p,id){migrate(p);const pet=valid(pets,id);if(!pet||p.ownedPets.includes(id)||p.gold<pet.price)return false;p.gold-=pet.price;p.ownedPets.push(id);if(!p.activePet)p.activePet=id;return true;}
+function adoptPet(p,id){migrate(p);const pet=valid(pets,id);if(!pet||!placeOpen(p,'pets')||p.ownedPets.includes(id)||p.gold<pet.price)return false;p.gold-=pet.price;p.ownedPets.push(id);if(!p.activePet)p.activePet=id;return true;}
 function setPet(p,id){migrate(p);if(!p.ownedPets.includes(id))return false;p.activePet=p.activePet===id?null:id;return true;}
 function trainTalent(p,id){migrate(p);if(!valid(talents,id)||talentPoints(p)<1)return false;p.talents[id]++;return true;}
 function joinSchool(p,id){migrate(p);if(!valid(schools,id))return false;p.school=id;return true;}
@@ -434,6 +438,6 @@ function act(p,b,key,rng=Math.random){
  if(b.hp<=0){b.done=true;b.result='lose';p.losses++;log('Kamu kembali ke kota untuk pulih.')}
  cool();return true;
 }
-function buy(p,item){if(item==='potion'&&p.gold>=30){p.gold-=30;p.potions++;return true}if(item==='training'&&p.gold>=100&&p.boost<15){p.gold-=100;p.boost+=3;return true}return false}
-const api={jobs,jobsFor,setJob,fixBattle,jurus,jurusFor,beats,weakTo,matchup,burnTick,flowHeal,missionOpen,raceGender,pusakaPower,duelFor,canPusaka,races,types,typesFor,typePrice,setNation,changeType,weapons,weaponMax,weaponDamage,forgeCost,forge,setGear,equippedGear,gearSlots,gearText,shopGears,elementGuide,hairstyles,hairColors,skinColors,appearanceDefault,normalizeAppearance,setAppearance,newSeal,checkSeal,sealSize,sealTries,bosses,bossDone,foeMove,allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,elementLimit,ownedElements,elementOpen,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,elements,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
+function buy(p,item){if(item==='potion'&&p.gold>=30){p.gold-=30;p.potions++;return true}if(item==='training'&&p.gold>=100&&p.boost<boostMax(p)){p.gold-=100;p.boost+=3;return true}return false}
+const api={placeLevel,placeOpen,boostMax,jobs,jobsFor,setJob,fixBattle,jurus,jurusFor,beats,weakTo,matchup,burnTick,flowHeal,missionOpen,raceGender,pusakaPower,duelFor,canPusaka,races,types,typesFor,typePrice,setNation,changeType,weapons,weaponMax,weaponDamage,forgeCost,forge,setGear,equippedGear,gearSlots,gearText,shopGears,elementGuide,hairstyles,hairColors,skinColors,appearanceDefault,normalizeAppearance,setAppearance,newSeal,checkSeal,sealSize,sealTries,bosses,bossDone,foeMove,allies,allyLimit,statusName,examBonus,genLevel,genCost,taiCost,taiHP,agility,foeAgility,critRate,dodgeRate,elementLimit,ownedElements,elementOpen,hireAlly,today,claimDaily,exam,foeCount,canPotion,canTai,canGen,foeReady,crops,uyoLevel,uyoDamage,plotPhase,pickSeed,tapPlot,craftPotion,extraValue,sellExtra,farmTick,finishRaid,trainReward,elements,missions,hunts,duels,allMissions,pets,gears,talents,schools,talentPoints,getBonus,buyGear,adoptPet,setPet,trainTalent,joinSchool,scrolls,scrollById,equipLimit,migrate,buyScroll,learnScroll,toggleEquip,scrollCooldown,canCastScroll,threshold,maxHP,maxCP,rank,create,begin,act,buy};if(typeof module!=='undefined')module.exports=api;else root.Game=api;
 })(typeof window!=='undefined'?window:globalThis);

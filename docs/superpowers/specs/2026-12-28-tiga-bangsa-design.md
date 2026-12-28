@@ -198,6 +198,20 @@ Terbuka setelah lulus Ujian Kenaikan Pangkat, dipilih di Markas. Pilihan pertama
 | Penembak | Juru Bidik | +8% kritis | Tembakan Inti (peluang lumpuh) |
 | Penembak | Pengintai | +8% menghindar | Langkah Senyap (menghindar) |
 | Pemusat | Penyihir Perang | semua jurus +10% lagi | Badai Hampa (membakar) |
-| Pemusat | Tabib Cahaya | pulih 4% HP tiap giliran | Cahaya Penyembuh (memulihkan) |
+| Pemusat | Tabib Cahaya | pulih 2,5% HP tiap giliran | Cahaya Penyembuh (memulihkan) |
 
 Mekara tidak punya Pemusat, jadi hanya bisa memilih empat job pertama.
+
+## 9. Tempat terbuka berdasarkan level
+
+Keputusan pemilik 2026-12-28: tempat di peta terbuka karena level, bukan gold, supaya game tidak menjadi bayar-untuk-menang.
+
+| Level | Tempat |
+|---|---|
+| 1 | Ruang Misi, Akademi, Toko, Markas |
+| 2 | Kuil Bakat, Perguruan |
+| 3 | Pondok Perburuan, Tempat Latihan |
+| 4 | Kebun, Pusat Pendamping |
+| 5 | Arena |
+
+Latihan daya yang dibeli dengan gold juga dibatasi +3 per level.

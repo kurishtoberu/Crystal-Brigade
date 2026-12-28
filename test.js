@@ -166,4 +166,9 @@ const heal=J('pemusat');G.setJob(heal,'tabib');const b=G.begin(heal,M('m1'));b.e
 const pow=job=>{const h=J('pemusat');if(job)G.setJob(h,job);const b=G.begin(h,M('m1'));b.enemyHP=b.mission.hp=9999;G.act(h,b,'skill0',()=>.5);return b.lastTurn.damage};assert(pow('perang')>pow());
 for(const j of G.jobs){const h=J(j.type);G.setJob(h,j.id);h.equipped=['j-'+j.id];const b=G.begin(h,M('m1'));b.enemyHP=b.mission.hp=9999;assert(G.act(h,b,'scroll:j-'+j.id,()=>.5));assert(b.lastTurn.damage>0)}
 for(const old of [{job:'palsu'},{job:'bidik'}])assert.equal(G.migrate({...J('petarung'),...old}).job,null)}
+// tempat di peta dan kekuatan yang bisa dibeli dibatasi level, bukan gold
+{const n=G.create('Uji','api',0,undefined,'durgan','petarung');n.gold=99999;const open=l=>Object.keys(G.placeLevel).filter(id=>G.placeOpen({level:l},id));
+assert.deepEqual(open(1).sort(),['academy','hq','missions','shop']);for(let l=2;l<=5;l++)assert(open(l).length>open(l-1).length);assert.equal(open(5).length,11);assert(G.placeOpen(n,'profile')&&!G.placeOpen(n,'arena'));
+assert(G.buy(n,'training'));assert.equal(G.buy(n,'training'),false);n.level=5;while(G.buy(n,'training'));assert.equal(n.boost,15);
+const s=G.create('Uji','api',0);s.gold=999;assert.equal(G.adoptPet(s,'fox'),false);assert.equal(G.hireAlly(s,'sena'),false);assert.equal(s.gold,999);s.level=4;assert(G.adoptPet(s,'fox')&&G.hireAlly(s,'sena'))}
 console.log('Semua tes lolos');

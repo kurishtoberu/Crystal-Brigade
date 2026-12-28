@@ -33,6 +33,7 @@ Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
 - `shopGears`: perlengkapan toko, satu aktif per `gearSlots`. Senjata toko dan senjata tempa memakai slot yang sama.
 - `hairstyles`, `hairColors`, `skinColors`: pilihan penampilan. `elementGuide`: teks panduan elemen.
 - `nationIcons`, `pusakaIcons` di `js/app.js`: ikon layar pilih bangsa. Warna tiap bangsa di `.race-<id>` pada `css/style.css`.
+- `placeLevel`: level pembuka tiap tempat di peta. `boostMax`: batas Latihan daya per level.
 - `jobs`: job lanjutan setelah ujian, dua per tipe. Jurusnya di `jurus` dengan tanda `job`.
 - `races`, `types`, `typesFor`, `typePrice`: bangsa, tipe tempur, tipe yang boleh dipakai tiap bangsa, dan harga ganti tipe. `tone` mengganti warna kulit, `height` tinggi badan, `genders` wujud yang tersedia, `bare` badan utuh tanpa rambut.
 - Baju baru butuh tiga gambar sumber: `art/karakter/baju-<nama>-asli.jpeg`, `art/karakter/wanita-baju-<nama>-asli.jpeg`, dan `art/karakter/durgan-baju-<nama>-asli.jpeg`.
