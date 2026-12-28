@@ -90,4 +90,21 @@ assert.throws(()=>G.create('Uji','api',0,undefined,'mekara','pemusat'));
 const kuno=G.migrate({name:'Kuno',element:'api',look:0,level:4,xp:9,gold:77,potions:1,boost:0,completed:{m1:2},race:'mekara',type:'pemusat'});
 assert.deepEqual([kuno.race,kuno.type,kuno.level,kuno.gold,kuno.completed.m1],[null,null,4,77,2]);
 assert.equal(G.changeType(kuno,'petarung'),false);assert(G.setNation(kuno,'durgan','pemusat'));assert.equal(kuno.gold,77);assert.equal(G.migrate(kuno).type,'pemusat');
+// ---------- jurus pusaka ----------
+const fight=(race,id,lv=1)=>{const h=nation(race,'penembak',lv);return [h,G.begin(h,M(id))]};
+// Meriam Baja: tiga tembakan 15+4L, sekali per misi
+{const [k,b]=fight('mekara','m2');const hps=[];assert(G.canPusaka(k,b));assert(G.act(k,b,'pusaka',mid));hps.push(b.enemyHP);assert.equal(G.canPusaka(k,b),false);assert.equal(G.act(k,b,'pusaka',mid),false);
+for(let i=0;i<3;i++){G.act(k,b,'charge',mid);hps.push(b.enemyHP)}assert.deepEqual(hps,[131,112,93,93]);assert.equal(b.pusaka.left,0)}
+// tembakan ke lawan tertidur hangus
+{const [k,b]=fight('mekara','m2');b.foe.sleep=2;G.act(k,b,'pusaka',mid);assert.equal(b.enemyHP,150);assert.equal(b.pusaka.left,2)}
+// Zirah Raksasa: separuh damage serangan selama 3 giliran, dikalikan dengan Bertahan
+{const [k,b]=fight('durgan','m1');const lost=key=>{const x=b.hp;G.act(k,b,key,mid);return x-b.hp};assert.deepEqual([lost('pusaka'),lost('guard'),lost('charge'),lost('potion')<=0],[8,3,5,true])}
+// luka tidak dikurangi zirah
+{const [k,b]=fight('durgan','m1');b.self.bleed=1;const x=b.hp;G.act(k,b,'pusaka',mid);assert.equal(x-b.hp,15)}
+// Roh Fajar: 55+10L tetap, tidak kritis, dan membangunkan lawan
+{const [k,b]=fight('elyra','m2');b.foe.sleep=2;const cp=b.cp;G.act(k,b,'pusaka',()=>0);assert.equal(b.enemyHP,85);assert.equal(b.foe.sleep,0);assert.equal(b.cp,cp);assert.equal(b.lastTurn.critical,false)}
+// terbawa ke lawan berikutnya, dan tetap bisa dipakai saat jurus terkunci
+{const [k,b]=fight('mekara','exam',5);b.self.bind=2;b.enemyHP=1;assert(G.act(k,b,'pusaka',mid));assert.equal(b.stage,1);assert.equal(b.pusaka.left,2);assert.equal(G.canPusaka(k,b),false);const e=b.enemyHP;G.act(k,b,'charge',mid);assert.equal(e-b.enemyHP,35)}
+// pertarungan lama tanpa data pusaka, dan pemain tanpa bangsa
+{const [k,b]=fight('elyra','m2'),old=JSON.parse(JSON.stringify(b));delete old.pusaka;assert(G.act(k,old,'pusaka',mid));const n=hero('api',1);assert.equal(G.act(n,G.begin(n,M('m1')),'pusaka',mid),false)}
 console.log('Semua tes lolos');
