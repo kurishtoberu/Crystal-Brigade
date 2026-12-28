@@ -296,6 +296,9 @@ body:has(#arena:not([hidden])) #toast{display:none!important}
 
 .attributes{text-align:left;margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 .attributes h2{font-size:18px;color:var(--gold)}
-.attributes>div{display:grid;grid-template-columns:auto 1fr 44px;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
-.attributes span{font-size:14px}
-.attributes button{font-size:22px;padding:0}
+.attributes>div{display:grid;grid-template-columns:1fr 44px 44px;align-items:center;gap:4px 8px;padding:8px 0;border-top:1px solid var(--line)}
+.attributes span{grid-column:1/-1;font-size:14px}
+.attributes em{color:var(--green);font-style:normal}
+.attributes>div button{font-size:22px;padding:0}
+.attributes footer{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0}
+.attributes footer button{flex:auto;padding:5px 9px;font-size:14px}

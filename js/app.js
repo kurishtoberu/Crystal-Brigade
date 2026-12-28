@@ -280,10 +280,19 @@ function inventory(){
  const slots=Array.from({length:G.equipLimit},(_,i)=>{const sc=G.scrollById[p.equipped[i]];return sc?'<div class="equip-slot filled">'+scrollIcon(sc)+'<div><strong>'+sc.name+'</strong><small>'+jurusEl(sc).name+' · '+sc.cost+' energi</small></div><button class="slot-remove" data-equipskill="'+sc.id+'" aria-label="Lepas '+sc.name+'">×</button></div>':'<div class="equip-slot empty"><span>＋</span><div><strong>Slot kosong</strong><small>Pasang jurus yang dikuasai</small></div></div>'}).join('');
  main.innerHTML='<section class="panel screen"><div class="section-head"><div><h1>Inventaris Jurus</h1><p>Kelola scroll dan jurus yang dapat digunakan oleh karakter.</p></div><button data-nav="shop" class="primary">Ke toko</button></div><div class="section-head scroll-title"><div><h2>Jurus terpasang</h2><p>Jurus tambahan tersedia saat bertarung.</p></div><div class="gold-pill">'+p.equipped.length+' / '+G.equipLimit+' slot</div></div><div class="equip-grid">'+slots+'</div><h2>Scroll belum dipelajari <span class="count">('+p.scrolls.length+')</span></h2>'+(p.scrolls.length?'<div class="scroll-grid">'+p.scrolls.map(id=>scrollCard(G.scrollById[id],'learn')).join('')+'</div>':'<div class="empty-inventory">Belum ada scroll untuk dipelajari. Beli scroll di toko.</div>')+'<h2>Jurus dikuasai <span class="count">('+p.learned.length+')</span></h2>'+(p.learned.length?'<div class="scroll-grid">'+p.learned.map(id=>scrollCard(G.scrollById[id],'equip')).join('')+'</div>':'<div class="empty-inventory">Pelajari scroll untuk membuka jurus baru secara permanen.</div>')+'</section>';
 }
-function attributePanel(){
+let pendingStats;
+function attributePanel(stats={...p.stats}){
+ pendingStats=stats;
+ const preview={...p,stats};
  const rows=[['str','+5 HP dan +1 serangan'],['dex','+0,5% hindaran · maks. 35%'],['int','+5 mana (energi)']];
- return '<section class="attributes"><h2>Status karakter · '+G.statPoints(p)+' poin tersisa</h2><p>Setiap kenaikan level memberi 3 poin. Tekan + untuk memakai 1 poin.</p>'+
- rows.map(([key,desc])=>'<div><strong>'+key.toUpperCase()+' · '+p.stats[key]+'</strong><span>'+desc+'</span><button class="primary" aria-label="Tambah '+key.toUpperCase()+'" data-raise="'+key+'" '+(G.canRaise(p,key)?'':'disabled')+'>+</button></div>').join('')+'</section>';
+ const disabled=G.statPoints(preview)===G.statPoints(p)?'disabled':'';
+ return '<section class="attributes"><h2>Status karakter · '+G.statPoints(preview)+' poin tersisa</h2><p>Setiap level memberi 3 poin. Hanya poin yang belum dikonfirmasi yang bisa dikurangi.</p>'+
+ rows.map(([key,desc])=>{
+  const name=key.toUpperCase(), extra=stats[key]-p.stats[key];
+  return '<div><strong>'+name+' · '+p.stats[key]+(extra?' <em>+'+extra+'</em>':'')+'</strong>'+
+   '<button aria-label="Kurangi '+name+'" data-lower="'+key+'" '+(extra?'':'disabled')+'>−</button>'+
+   '<button class="primary" aria-label="Tambah '+name+'" data-raise="'+key+'" '+(G.canRaise(preview,key)?'':'disabled')+'>+</button><span>'+desc+'</span></div>';
+ }).join('')+'<footer><button data-cancelstats '+disabled+'>Batal</button><button class="primary" data-confirmstats '+disabled+'>Konfirmasi status</button></footer></section>';
 }
 function profile(){main.innerHTML='<section class="panel screen"><div class="section-head"><div><h1>Profil Prajurit</h1><p>Perjalanan '+escapeHTML(p.name)+' dari Kota Astera.</p></div><div class="profile-head-actions">'+(raceOf(p.race).bare?'':'<button data-editappearance>Ubah penampilan</button>')+'<button data-nav="gear">Perlengkapan</button></div></div><div class="grid2"><div class="skillCard" style="text-align:center">'+cv(p.look,p.element,'','fighter')+'<h2>'+escapeHTML(p.name)+'</h2><p>Lv. '+p.level+' · '+G.rank(p)+' · '+G.elements[p.element].name+'</p><p>'+nationName()+'</p>'+meter('EXP',p.xp,G.threshold(p.level),'#80c79a')+attributePanel()+'</div><div class="stats">'+[['HP maksimum',G.maxHP(p)],['Energi maksimum',G.maxCP(p)],['Daya serangan',G.getBonus(p,'damage')+p.boost],['Kelincahan',G.agility(p)],['Peluang kritis',Math.round(G.critRate(p)*1000)/10+'%'],['Peluang menghindar',Math.round(G.dodgeRate(p)*1000)/10+'%'],['Kemenangan',p.wins],['Kekalahan',p.losses],['Gold',p.gold],['Diamond',p.diamond],['Misi unik',Object.keys(p.completed).length+'/'+G.allMissions.length]].map(([k,v])=>'<div class="stat">'+k+'<strong>'+v+'</strong></div>').join('')+'</div></div></section>'}
 function battle(){if(!b){page='missions';return missions()}const e=G.elements[p.element],m=b.mission;let s=e.skills;const bind=b.self?.bind>0,status=o=>Object.entries(o||{}).filter(x=>x[1]>0).map(([k,n])=>G.statusName[k]+' '+n).join(' · '),mine=status(b.self),theirs=status({burn:b.burn,...b.foe}),pose=hero=>!b.done?'':(b.result==='win')===hero?(hero?' menang':''):' tumbang',team=(b.allies||[]).map(id=>G.allies.find(x=>x.id===id).name).join(', '),total=(b.stage||0)+G.foeCount(m),cd=k=>G.scrollCooldown(b,k);const action=(key,icon,name,desc,disabled=false)=>'<button class="action" data-act="'+key+'" '+(disabled?'disabled':'')+'><b>'+icon+'</b><span><strong>'+name+'</strong><small>'+desc+'</small></span></button>';
@@ -392,7 +401,18 @@ document.addEventListener('click',ev=>{
  if(d.buygear){if(G.buyGear(p,d.buygear)){save();render();toast('Item berhasil dibeli!')}return}
  if(d.setgear){if(G.setGear(p,d.setgear)){save();render();toast(p.gear.includes(d.setgear)?'Item dipasang!':'Item dilepas.')}return}
  }
- if(d.raise&&page==='profile'){if(G.raiseStat(p,d.raise)){save();render();main.querySelector('[data-raise="'+d.raise+'"]').focus({preventScroll:true})}return}
+ if(page==='profile'&&(d.raise||d.lower||'cancelstats'in d||'confirmstats'in d)){
+  if('confirmstats'in d){
+   p.stats={...pendingStats};
+   save();render();toast('Status karakter tersimpan.');return;
+  }
+  if(d.raise)G.raiseStat({...p,stats:pendingStats},d.raise);
+  if(d.lower&&pendingStats[d.lower]>p.stats[d.lower])pendingStats[d.lower]--;
+  main.querySelector('.attributes').outerHTML=attributePanel('cancelstats'in d?undefined:pendingStats);
+  const selector=d.raise?'[data-raise="'+d.raise+'"]':d.lower?'[data-lower="'+d.lower+'"]':'[data-raise]:enabled';
+  main.querySelector(selector)?.focus({preventScroll:true});
+  return;
+ }
  if(d.traintalent&&page==='talent'){if(G.trainTalent(p,d.traintalent)){save();render();toast('Bakat meningkat!')}return}
  if(d.joinschool&&page==='guild'){if(G.joinSchool(p,d.joinschool)){save();render();toast('Perguruan diperbarui!')}return}
  if(d.scrollfilter&&page==='shop'){scrollFilter=d.scrollfilter;render();return}
