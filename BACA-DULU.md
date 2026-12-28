@@ -13,8 +13,8 @@ Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
 - `js/appearance-art.js`: penyusun karakter dari lapisan. `js/gear-art.js`: topi, sayap, dan aksesori. `js/element-art.js`: lambang elemen.
 - `js/farm-art.js`: gambar kebun, pendamping, dan ikon latihan. `js/sprite-art.js`: gambar musuh. `js/battle-fx.js`: animasi pertarungan.
 - `img/`: gambar yang dipakai game.
-  - Monster: `img/musuh/monster-<nama>.png`, nama lawannya didaftarkan di `names` pada `js/sprite-art.js`.
   - `karakter/`: lapisan badan, baju, rambut, dan senjata. `musuh/`: musuh dan bos. `benda/`: Uyo, pendamping, tanaman, dan benda minigame.
+  - Monster: `img/musuh/monster-<nama>.png`, nama lawannya didaftarkan di `names` pada `js/sprite-art.js`.
   - `latar/`: latar pertarungan, kota, dan peta. Letak tombol peta di `places`, letak asap, lampu, dan kristal di `mapLife` (keduanya di `js/app.js`).
 - `art/`: gambar sumber, dengan pembagian folder yang sama. Gambar baru ditaruh langsung di `art/`, lalu dirapikan setelah dipasang.
   - `alat/buat-karakter.py`: memotong gambar di `art/karakter/` dan `art/latar/` untuk `img/`. Jalankan dari folder utama bila gambarnya diganti. `alat/hapus-latar.py`: menghapus latar gambar.
@@ -27,13 +27,13 @@ Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
 - `trainReward`: hadiah latihan. `uyoDamage`: bonus serangan Uyo.
 - `missions`: 20 misi cerita, dua per level, terbuka berurutan (`missionOpen`). Misi baru juga butuh teks di `js/story.js`. `el` adalah elemen lawan.
 - `beats`, `matchup`: roda elemen dan bonusnya. `jurusSet`: jurus gratis tiap level. `burnTick`, `flowHeal`: bara dan pemulihan.
-- `missions`, `hunts`, `duels`, `exam`: lawan dan hadiah. `skill` adalah jurus lawan tiap 3 giliran, `next` adalah lawan berikutnya.
+- `hunts`, `duels`, `exam`: lawan dan hadiah. `skill` adalah jurus lawan tiap 3 giliran, `next` adalah lawan berikutnya.
 - `agility`, `foeAgility`: siapa yang menyerang dulu. `allies`: teman bayaran. `dailyPrizes`: hadiah harian.
 - `bosses`: bos harian. `pattern` adalah urutan serangannya. `weapons`: senjata pandai besi.
 - `shopGears`: perlengkapan toko, satu aktif per `gearSlots`. Senjata toko dan senjata tempa memakai slot yang sama.
 - `hairstyles`, `hairColors`, `skinColors`: pilihan penampilan. `elementGuide`: teks panduan elemen.
 - `nationIcons`, `pusakaIcons` di `js/app.js`: ikon layar pilih bangsa. Warna tiap bangsa di `.race-<id>` pada `css/style.css`.
-- `appearancePrice`: harga ganti penampilan dalam diamond. Diamond hanya untuk penampilan. 
+- `appearancePrice`: harga ganti penampilan dalam diamond. Diamond hanya untuk tampilan.
 - `diamondPacks`: isi dan harga paket (masih contoh). `salesOpen`: pembuka penjualan, biarkan `false` sampai `payOrder` dijalankan server. `costumePrice`, `renamePrice`: harga kostum dan ganti nama.
 - Perang Tambang: `warAttacks` (serangan per hari), `warBonusRate`, `warHours`, dan kekuatan lawan di `warFoe`.
 - Zirah bangsa: barang dengan `race` di `shopGears`. Gambarnya masih Zirah Aurora yang diwarnai (`standIn` di `js/appearance-art.js`).
@@ -45,4 +45,4 @@ Klik dua kali `index.html` untuk bermain. Tidak butuh internet.
 - `sealSize`, `sealTries`: panjang segel dan jumlah percobaan di Tebak Segel.
 
 ## Belum ada
-Akun, server, dan simpanan online. Progres hanya ada di browser (`shinobi-legacy-v01`).
+Akun, server, simpanan online, dan pembayaran. Rencananya ada di `docs/superpowers/specs/2026-12-28-server-online-design.md`. Progres hanya ada di browser (`shinobi-legacy-v01`).
